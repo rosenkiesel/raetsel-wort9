@@ -34,8 +34,6 @@ static void start_trace(Session *s, int w)
     if (s->puzzle.state[w] == 2)
         return;
     int blk = puzzle_block_of_meta(s->cursor);
-    if (puzzle_slot_of_block(&s->puzzle, blk) != w)
-        return;
     int mr = s->cursor / 9;
     int mc = s->cursor % 9;
     if (!grid_char_matches(&s->puzzle.blocks[blk], mr, mc, s->puzzle.words[w], 0))
