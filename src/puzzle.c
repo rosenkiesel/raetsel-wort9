@@ -1,8 +1,8 @@
 #include "puzzle.h"
 
+#include "custom_error.h"
 #include "paths.h"
 
-#include <stdio.h>
 #include <stdlib.h>
 
 int puzzle_block_of_meta(int cell)
@@ -15,11 +15,7 @@ int puzzle_block_of_meta(int cell)
 void puzzle_init(Puzzle *p, const char *wordfile)
 {
     int n = words_load(wordfile);
-    if (n < NWORDS) {
-        fprintf(stderr, "not enough 9-letter words in %s (need %d, got %d)\n",
-                wordfile, NWORDS, n);
-        exit(1);
-    }
+    MY_ASSERT(n >= NWORDS, "not enough 9-letter words in word list");
     words_pick(p->words, NWORDS);
 
     for (int i = 0; i < 9; i++)
