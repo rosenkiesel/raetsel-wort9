@@ -31,4 +31,7 @@ bool grid_cells_adjacent(Grid *g, int r1, int c1, int r2, int c2);
    'wrong' word, or from the 'wrong' position and still be a match */
 bool grid_char_matches(Grid *g, int r, int c, int wordIdx, int n);
 
+/* UTF-8 character at a place covered by the grid ("" if not covered) */
+const char *grid_char_at(Grid *g, int r, int c);
+
 #endif

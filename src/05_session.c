@@ -41,11 +41,11 @@ static void start_trace(Session *s, int w)
     if (s->puzzle.state[w] == 2)
         return;
     int blk = puzzle_block_of_meta(s->cursor);
-    int local = (s->cursor / 9 % 3) * 3 + (s->cursor % 9) % 3;
-    if (s->puzzle.blocks[blk].word != w)
+    if (puzzle_slot_of_block(&s->puzzle, blk) != w)
         return;
-    if (strcmp(s->puzzle.blocks[blk].letters[local],
-               words_char(s->puzzle.words[w], 0)) != 0)
+    int mr = s->cursor / 9;
+    int mc = s->cursor % 9;
+    if (!grid_char_matches(&s->puzzle.blocks[blk], mr, mc, s->puzzle.words[w], 0))
         return;
     s->active = w;
     s->puzzle.state[w] = 1;
@@ -63,13 +63,12 @@ static void extend_trace(Session *s, int dmr, int dmc)
         return;
     }
     int cell = mr * 9 + mc;
-    if (meta_free(cell) || puzzle_block_of_meta(cell) != puzzle_block_of_meta(last)) {
+    Grid *g = &s->puzzle.blocks[puzzle_block_of_meta(last)];
+    if (!grid_cells_adjacent(g, last / 9, last % 9, mr, mc)) {
         fail_trace(s);
         return;
     }
-    int local = (mr % 3) * 3 + (mc % 3);
-    if (strcmp(s->puzzle.blocks[puzzle_block_of_meta(cell)].letters[local],
-               words_char(s->puzzle.words[s->active], s->trace_len)) != 0) {
+    if (!grid_char_matches(g, mr, mc, s->puzzle.words[s->active], s->trace_len)) {
         fail_trace(s);
         return;
     }

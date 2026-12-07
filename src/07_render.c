@@ -11,7 +11,7 @@ static const char *state_color(int st)
     }
 }
 
-void render(const Session *s)
+void render(Session *s)
 {
     printf("\033[H\033[2J");
     for (int mr = 0; mr < 9; mr++) {
@@ -26,11 +26,10 @@ void render(const Session *s)
                 printf("   ");
                 continue;
             }
-            int local = (mr % 3) * 3 + (mc % 3);
-            const char *ch = s->puzzle.blocks[blk].letters[local];
+            const char *ch = grid_char_at(&s->puzzle.blocks[blk], mr, mc);
             if (!ch[0])
                 ch = " ";
-            int w = s->puzzle.blocks[blk].word;
+            int w = puzzle_slot_of_block(&s->puzzle, blk);
             int st = w >= 0 ? s->puzzle.state[w] : 0;
             if (cell == s->cursor)
                 printf("\033[7m%s %s \033[0m", state_color(st), ch);

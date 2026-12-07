@@ -3,6 +3,6 @@
 
 #include "05_session.h"
 
-void render(const Session *s);
+void render(Session *s);
 
 #endif

@@ -1,8 +1,8 @@
 #ifndef PUZZLE_H
 #define PUZZLE_H
 
-#include "03_grid.h"
 #include "01_words.h"
+#include "03_grid.h"
 
 #define META_FREE 1
 #define NWORDS 8
@@ -16,5 +16,6 @@ typedef struct {
 
 void puzzle_init(Puzzle *p, const char *wordfile);
 int puzzle_block_of_meta(int cell);
+int puzzle_slot_of_block(const Puzzle *p, int blk);
 
 #endif

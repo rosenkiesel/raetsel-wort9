@@ -12,6 +12,15 @@ int puzzle_block_of_meta(int cell)
     return (mr / 3) * 3 + (mc / 3);
 }
 
+int puzzle_slot_of_block(const Puzzle *p, int blk)
+{
+    int data = p->blocks[blk].wordIdx;
+    for (int w = 0; w < NWORDS; w++)
+        if (p->words[w] == data)
+            return w;
+    return -1;
+}
+
 void puzzle_init(Puzzle *p, const char *wordfile)
 {
     int n = words_load(wordfile);
@@ -27,7 +36,8 @@ void puzzle_init(Puzzle *p, const char *wordfile)
     for (int cell = 0; cell < 9; cell++) {
         if (cell == META_FREE)
             continue;
-        grid_place(&p->blocks[cell], w, p->words[w], PATHS[rand() % PATH_COUNT]);
+        grid_place(&p->blocks[cell], (cell / 3) * 3, (cell % 3) * 3,
+                   p->words[w], rand() % PATH_COUNT);
         p->block_of_word[w] = cell;
         w++;
     }
