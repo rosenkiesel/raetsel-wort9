@@ -1,0 +1,34 @@
+# raetsel-wort9
+
+Wort-Rätsel mit 9-Buchstaben-Wörtern auf einem 3x3-Raster.
+
+## Spielidee
+
+Ein Wort mit 9 Buchstaben wird so in ein 3x3-Raster eingetragen, dass
+aufeinanderfolgende Buchstaben in **benachbarten Feldern** stehen
+(8er-Nachbarschaft: auch diagonal erlaubt).
+
+Eine Rätsel-Session stellt **8 zufällig gewählte Wörter** und die
+**8 Blöcke**, in denen die Wörter liegen. Der Nutzer muss herausfinden,
+welches Wort in welchem Block ist und wie es dort hinein gelegt wurde.
+
+## Daten
+
+- `german-sorted.txt` – deutsche 9-Buchstaben-Wörter (mit Umlauten)
+- `english-gb-sorted.txt` – englische (britische) 9-Buchstaben-Wörter
+
+## Steuerung (Konsolen-App, Linux, Pfeiltasten)
+
+- Die 8 3x3-Blöcke sind in einem größeren 3x3-Metablock angeordnet,
+  das Feld **oben Mitte** bleibt frei.
+- **Pfeiltasten** bewegen den Cursor über das Metablock.
+- **Ziffer 1–8** wählt das Wort, dessen Anfang man gefunden glaubt.
+- Danach wird das Wort mit den **Pfeiltasten abgelaufen**; jeder Schritt
+  muss auf einen benachbarten Buchstaben führen.
+- Erreicht man den **9. Buchstaben**, wechselt das Wort von **grau zu grün**.
+- Ein **Fehltritt** (kein benachbarter nächster Buchstabe) verwirft die
+  Auswahl und man landet wieder in der reinen Navigation ohne selektiertes Wort.
+
+## Umsetzung
+
+Zuerst als **C**-Konsolen-App (Linux), später ggf. weitere Frontends.
