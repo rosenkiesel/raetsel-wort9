@@ -31,7 +31,10 @@ void render(Session *s)
             int cell = mr * 9 + mc;
             int blk = puzzle_block_of_meta(cell);
             if (blk == META_FREE) {
-                printf("   ");
+                if (cell == s->cursor)
+                    printf("\033[7m   \033[0m");
+                else
+                    printf("   ");
                 continue;
             }
             const char *ch = grid_char_at(&s->puzzle.blocks[blk], mr, mc);

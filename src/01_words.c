@@ -30,63 +30,7 @@ static int utf8_len(const char *s)
     return n;
 }
 
-static unsigned int utf8_decode(const unsigned char *p, int *len)
-{
-    unsigned int cp;
-    if (p[0] < 0x80) {
-        cp = p[0];
-        *len = 1;
-    } else if ((p[0] & 0xE0) == 0xC0) {
-        cp = p[0] & 0x1F;
-        *len = 2;
-    } else if ((p[0] & 0xF0) == 0xE0) {
-        cp = p[0] & 0x0F;
-        *len = 3;
-    } else {
-        cp = p[0] & 0x07;
-        *len = 4;
-    }
-    for (int i = 1; i < *len; i++)
-        cp = (cp << 6) | (p[i] & 0x3F);
-    return cp;
-}
 
-static int utf8_encode(unsigned int cp, unsigned char *out)
-{
-    if (cp < 0x80) {
-        out[0] = (unsigned char)cp;
-        return 1;
-    }
-    if (cp < 0x800) {
-        out[0] = 0xC0 | (cp >> 6);
-        out[1] = 0x80 | (cp & 0x3F);
-        return 2;
-    }
-    if (cp < 0x10000) {
-        out[0] = 0xE0 | (cp >> 12);
-        out[1] = 0x80 | ((cp >> 6) & 0x3F);
-        out[2] = 0x80 | (cp & 0x3F);
-        return 3;
-    }
-    out[0] = 0xF0 | (cp >> 18);
-    out[1] = 0x80 | ((cp >> 12) & 0x3F);
-    out[2] = 0x80 | ((cp >> 6) & 0x3F);
-    out[3] = 0x80 | (cp & 0x3F);
-    return 4;
-}
-
-static unsigned int utf8_to_upper(unsigned int cp)
-{
-    if (cp >= 'a' && cp <= 'z')
-        return cp - 'a' + 'A';
-    switch (cp) {
-    case 0xE4: return 0xC4;   /* ä -> Ä */
-    case 0xF6: return 0xD6;   /* ö -> Ö */
-    case 0xFC: return 0xDC;   /* ü -> Ü */
-    case 0xDF: return 0x1E9E; /* ß -> ẞ */
-    default: return cp;
-    }
-}
 
 int words_load(const char *path)
 {
@@ -102,9 +46,8 @@ int words_load(const char *path)
         const unsigned char *p = (const unsigned char *)line;
         for (int k = 0; k < WORD_LEN; k++) {
             int len = utf8_char_len(p);
-            unsigned int cp = utf8_to_upper(utf8_decode(p, &len));
-            int enc = utf8_encode(cp, (unsigned char *)words_data[words_n][k]);
-            words_data[words_n][k][enc] = 0;
+            memcpy(words_data[words_n][k], p, len);
+            words_data[words_n][k][len] = 0;
             p += len;
         }
         words_n++;

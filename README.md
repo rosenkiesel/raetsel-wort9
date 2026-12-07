@@ -22,8 +22,10 @@ welches Wort in welchem Block ist und wie es dort hinein gelegt wurde.
 - Die 8 3x3-Blöcke sind in einem größeren 3x3-Metablock angeordnet,
   das Feld **oben Mitte** bleibt frei.
 - **Pfeiltasten** bewegen den Cursor über das Metablock.
-- Im Grid werden alle Buchstaben **groß** dargestellt.
-- **Ziffer 1–8** wählt das Wort, dessen Anfang man gefunden glaubt.
+- Im Grid werden alle Buchstaben **groß** dargestellt (on the fly beim Rendern).
+- Der Cursor kann auch durch den freien Block (oben Mitte) laufen.
+- **Ziffer 1–8** wählt jederzeit ein Wort, dessen Anfang man gefunden glaubt;
+  ein ggf. laufendes anderes Wort wird dadurch abgebrochen.
   Vom aktiven Wort werden nur die **bereits abgelaufenen Buchstaben gelb** dargestellt.
 - Danach wird das Wort mit den **Pfeiltasten abgelaufen**; jeder Schritt
   muss auf einen orthogonal benachbarten Buchstaben führen.

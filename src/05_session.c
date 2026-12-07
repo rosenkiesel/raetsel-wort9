@@ -3,11 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int meta_free(int cell)
-{
-    return puzzle_block_of_meta(cell) == META_FREE;
-}
-
 static int in_trace(const Session *s, int cell)
 {
     for (int i = 0; i < s->trace_len; i++)
@@ -23,8 +18,6 @@ static void move_cursor(Session *s, int dmr, int dmc)
     if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9)
         return;
     int cell = mr * 9 + mc;
-    if (meta_free(cell))
-        return;
     s->cursor = cell;
 }
 
@@ -117,8 +110,11 @@ void session_key(Session *s, const KeyEvent *ev)
             move_cursor(s, dmr, dmc);
         return;
     }
-    if (ev->type == KEY_DIGIT && s->active < 0)
+    if (ev->type == KEY_DIGIT) {
+        if (s->active >= 0)
+            fail_trace(s);
         start_trace(s, ev->digit);
-    else if (ev->type == KEY_QUIT)
+    } else if (ev->type == KEY_QUIT) {
         s->done = 1;
+    }
 }
