@@ -28,8 +28,10 @@ webdata: $(PATHS_H)
 test: $(BIN) $(PATHS_H)
 	$(CC) $(CFLAGS) -Isrc -o /tmp/test_alt_path tests/test_alt_path.c $(TESTSRC)
 	$(CC) $(CFLAGS) -Isrc -o /tmp/test_shared_prefix tests/test_shared_prefix.c $(TESTSRC)
+	$(CC) $(CFLAGS) -Isrc -o /tmp/test_swap_f tests/test_swap_f.c $(TESTSRC)
 	/tmp/test_alt_path
 	/tmp/test_shared_prefix
+	/tmp/test_swap_f
 
 clean:
 	rm -f $(GEN) $(BIN)
