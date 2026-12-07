@@ -41,13 +41,22 @@ void puzzle_init(Puzzle *p, const char *wordfile)
     for (int w = 0; w < NWORDS; w++)
         p->state[w] = 0;
 
-    int w = 0;
-    for (int cell = 0; cell < 9; cell++) {
-        if (cell == META_FREE)
-            continue;
+    int cells[NWORDS];
+    int nc = 0;
+    for (int cell = 0; cell < 9; cell++)
+        if (cell != META_FREE)
+            cells[nc++] = cell;
+    for (int i = NWORDS - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        int t = cells[i];
+        cells[i] = cells[j];
+        cells[j] = t;
+    }
+
+    for (int w = 0; w < NWORDS; w++) {
+        int cell = cells[w];
         grid_place(&p->blocks[cell], (cell / 3) * 3, (cell % 3) * 3,
                    p->words[w], rand() % PATH_COUNT);
         p->block_of_word[w] = cell;
-        w++;
     }
 }
