@@ -23,7 +23,7 @@ steuert den Ablauf → `input` liest die Tastatur → `render` zeichnet.
 | Datei | Verantwortung |
 |---|---|
 | `tools/gen_paths.c` | Hilfsprogramm: erzeugt per DFS alle gültigen Faltungen eines 3x3-Blocks (Pfade über alle 9 Felder, nur 4er-Nachbarschaft) – 40 gerichtete Pfade (20 bis auf Umkehrung) |
-| `src/paths.h` | generierter Header (`make`), nicht von Hand editieren. Enthält `PATH_COUNT` und `PATHS[PATH_COUNT][9]`; `PATHS[i][k]` ist der Zellindex (`row*3+col`, 0..8) des k-ten Buchstabens. `grid.c` wählt daraus zufällig eine Platzierung |
+| `src/paths.h` | generierter Header (`make`), nicht von Hand editieren. Enthält `PATH_COUNT` (40) und `PATHS[PATH_COUNT][9]`; `PATHS[i][k]` ist der Zellindex (`row*3+col`, 0..8) des k-ten Buchstabens. Die Pfade sind in Äquivalenzklassen gruppiert (Drehungen, Spiegelungen, `backwards`): der lexikographisch kleinste Vertreter ist das „original #k", abgeleitete tragen einen Kommentar mit Original-Nummer und Variation. `grid.c` wählt daraus zufällig eine Platzierung |
 
 ## Spielzustand (Kurzfassung)
 
