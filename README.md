@@ -55,7 +55,8 @@ make webdata    # generiert web/words.js und web/paths.js
 python3 -m http.server 8000    # → http://localhost:8000/web/
 ```
 
-Gleiche Regeln wie die Konsolen-App: Pfeiltasten **oder Mausklick/Tap auf Nachbarfelder**
-(vom Cursor aus, vergrößerte Klickfläche), Ziffer 1–8, nur 4er-Nachbarschaft,
+Gleiche Regeln wie die Konsolen-App: Pfeiltasten **oder Mausklick/Tap** – im Navigationsmodus
+springt der Klick beliebig, während eines aktiven Wortes nur auf Nachbarfelder (vergrößerte
+Klickfläche); Wort-Start per Ziffer 1–8 **oder Klick auf den Listeneintrag**. Nur 4er-Nachbarschaft,
 Großanzeige im Grid, grau/gelb/grün (nur abgelaufene Buchstaben gelb).
 Sprachwahl de/en oben rechts, `q` startet ein neues Spiel.
