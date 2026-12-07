@@ -33,3 +33,13 @@ welches Wort in welchem Block ist und wie es dort hinein gelegt wurde.
 ## Umsetzung
 
 Zuerst als **C**-Konsolen-App (Linux), später ggf. weitere Frontends.
+
+### Build & Start
+
+```sh
+make            # baut tools/gen_paths, src/paths.h und das Binary wort9
+./wort9                     # mit german-sorted.txt
+./wort9 english-gb-sorted.txt
+```
+
+Modul-Aufteilung siehe `ARCHITECTURE.md`.
