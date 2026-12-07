@@ -22,8 +22,9 @@ welches Wort in welchem Block ist und wie es dort hinein gelegt wurde.
 - Die 8 3x3-Blöcke sind in einem größeren 3x3-Metablock angeordnet,
   das Feld **oben Mitte** bleibt frei.
 - **Pfeiltasten** bewegen den Cursor über das Metablock.
+- Im Grid werden alle Buchstaben **groß** dargestellt.
 - **Ziffer 1–8** wählt das Wort, dessen Anfang man gefunden glaubt.
-  Das gerade versuchte Wort wird **gelb** dargestellt.
+  Vom aktiven Wort werden nur die **bereits abgelaufenen Buchstaben gelb** dargestellt.
 - Danach wird das Wort mit den **Pfeiltasten abgelaufen**; jeder Schritt
   muss auf einen orthogonal benachbarten Buchstaben führen.
 - Erreicht man den **9. Buchstaben**, wechselt das Wort von **gelb zu grün**.

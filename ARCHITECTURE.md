@@ -11,9 +11,9 @@ steuert den Ablauf → `input` liest die Tastatur → `render` zeichnet.
 |---|---|
 | `src/08_main.c` | Einstiegspunkt: Session initialisieren, Hauptschleife (Eingabe → State-Update → Rendern), sauberes Beenden |
 | `src/00_custom_error.h` | `MY_ASSERT(cnd, msg)`: bei Verletzung `fprintf` von Datei, Zeilennummer, msg und `#cnd` auf stderr, dann `exit(EXIT_FAILURE)` |
-| `src/01_words.c/.h` | Kapselt Wortdaten und UTF-8-Wissen: lädt die Liste in das interne `static words_data[1024][9][5]` (Implementation detail), filtert auf 9 Buchstaben (per `MY_ASSERT`); Zugriff nur über Funktionen (`words_load`, `words_count`, `words_char`, `words_pick`) |
+| `src/01_words.c/.h` | Kapselt Wortdaten und UTF-8-Wissen: lädt die Liste in das interne `static words_data[1024][9][5]` (Implementation detail), filtert auf 9 Buchstaben (per `MY_ASSERT`); Zugriff nur über Funktionen (`words_load`, `words_count`, `words_char`, `words_pick`, `words_cmp`, `words_char_same`); normalisiert beim Laden auf Großbuchstaben (UTF-8, inkl. ä→Ä, ö→Ö, ü→Ü, ß→ẞ) |
 | `src/03_grid.c/.h` | Ein 3x3-Block an Position (baseRow, baseCol) mit `wordIdx` + `chosenPath` (Index in `PATHS`); Buchstaben werden virtuell über `words_char`/`PATHS` aufgelöst (`grid_char_at`, `grid_char_matches`), 4er-Nachbarschaft via `grid_cells_adjacent` |
-| `src/04_puzzle.c/.h` | Eine Rätsel-Session zusammenstellen: 8 zufällige Wörter, 8 Blöcke im 3x3-Metablock (oben Mitte frei), Zuordnung Wort ↔ Block, Lösungszustand (grau/grün) |
+| `src/04_puzzle.c/.h` | Eine Rätsel-Session zusammenstellen: 8 zufällige Wörter (alphabetisch sortiert, damit die Zuordnung zu den Blöcken nichts verrät), 8 Blöcke im 3x3-Metablock (oben Mitte frei), Zuordnung Wort ↔ Block, Lösungszustand (grau/gelb/grün) |
 | `src/05_session.c/.h` | Zustandsautomat der Interaktion: reine Navigation (Cursor mit Pfeiltasten) ↔ aktives Wort (Ziffer 1–8 gewählt, Pfad wird abgelaufen); Fehltritt verwirft die Auswahl; 9. Buchstabe markiert das Wort als gelöst |
 | `src/06_input.c/.h` | Tastatur im Raw-Modus (termios): Pfeiltasten (Escape-Sequenzen) und Ziffern 1–8 als abstrakte Key-Events |
 | `src/07_render.c/.h` | Zeichnen des Metablocks auf der Konsole: 8 Blöcke mit je 3x3 Feldern, Cursor, aktiver Pfad, Wortfarben (grau = ungelöst, gelb = aktives Wort, grün = gelöst), Wortliste am Rand |

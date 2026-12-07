@@ -22,7 +22,6 @@ int main(int argc, char **argv)
         session_key(&s, &ev);
     }
     render(&s);
-    input_read();
     printf("\033[?1049l\n");
     input_restore();
     return 0;

@@ -26,6 +26,15 @@ void puzzle_init(Puzzle *p, const char *wordfile)
     int n = words_load(wordfile);
     MY_ASSERT(n >= NWORDS, "not enough 9-letter words in word list");
     words_pick(p->words, NWORDS);
+    for (int i = 1; i < NWORDS; i++) {
+        int v = p->words[i];
+        int j = i - 1;
+        while (j >= 0 && words_cmp(p->words[j], v) > 0) {
+            p->words[j + 1] = p->words[j];
+            j--;
+        }
+        p->words[j + 1] = v;
+    }
 
     for (int i = 0; i < 9; i++)
         grid_clear(&p->blocks[i]);
