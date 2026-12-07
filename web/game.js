@@ -89,37 +89,43 @@ function inTrace(cell) {
     return S.trace.includes(cell);
 }
 
+function tryMatchFirst() {
+    if (S.active < 0 || S.trace.length > 0) return;
+    const blk = blockOfMeta(S.cursor);
+    const mr = Math.floor(S.cursor / 9), mc = S.cursor % 9;
+    if (gridCharMatches(S.blocks[blk], mr, mc, S.words[S.active], 0))
+        S.trace = [S.cursor];
+}
+
 function moveCursor(dmr, dmc) {
     const mr = Math.floor(S.cursor / 9) + dmr, mc = S.cursor % 9 + dmc;
     if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9) return;
     S.cursor = mr * 9 + mc;
+    tryMatchFirst();
 }
 
-function failTrace() {
-    if (S.active >= 0) S.state[S.active] = 0;
-    S.active = -1;
+function resetTrace() {
     S.trace = [];
 }
 
 function startTrace(w) {
     if (S.state[w] === 2) return;
-    const blk = blockOfMeta(S.cursor);
-    const mr = Math.floor(S.cursor / 9), mc = S.cursor % 9;
-    if (!gridCharMatches(S.blocks[blk], mr, mc, S.words[w], 0)) return;
+    if (S.active >= 0 && S.active !== w) S.state[S.active] = 0;
     S.active = w;
     S.state[w] = 1;
-    S.trace = [S.cursor];
+    S.trace = [];
+    tryMatchFirst();
 }
 
 function extendTrace(dmr, dmc) {
     const last = S.trace[S.trace.length - 1];
     const mr = Math.floor(last / 9) + dmr, mc = last % 9 + dmc;
-    if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9) return failTrace();
+    if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9) return resetTrace();
     const cell = mr * 9 + mc;
     const g = S.blocks[blockOfMeta(last)];
-    if (!gridCellsAdjacent(g, Math.floor(last / 9), last % 9, mr, mc)) return failTrace();
-    if (!gridCharMatches(g, mr, mc, S.words[S.active], S.trace.length)) return failTrace();
-    if (inTrace(cell)) return failTrace();
+    if (!gridCellsAdjacent(g, Math.floor(last / 9), last % 9, mr, mc)) return resetTrace();
+    if (!gridCharMatches(g, mr, mc, S.words[S.active], S.trace.length)) return resetTrace();
+    if (inTrace(cell)) return resetTrace();
     S.trace.push(cell);
     S.cursor = cell;
     if (S.trace.length === 9) {
@@ -141,7 +147,7 @@ function clickCell(meta) {
         const dmr = Math.floor(meta / 9) - Math.floor(S.cursor / 9);
         const dmc = meta % 9 - S.cursor % 9;
         if (Math.abs(dmr) + Math.abs(dmc) !== 1) return;
-        extendTrace(dmr, dmc);
+        if (S.trace.length > 0) extendTrace(dmr, dmc); else moveCursor(dmr, dmc);
     } else {
         S.cursor = meta;
     }
@@ -152,9 +158,8 @@ function handleKey(key) {
     const dirs = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
     if (dirs[key]) {
         const [dmr, dmc] = dirs[key];
-        if (S.active >= 0) extendTrace(dmr, dmc); else moveCursor(dmr, dmc);
+        if (S.active >= 0 && S.trace.length > 0) extendTrace(dmr, dmc); else moveCursor(dmr, dmc);
     } else if (key >= "1" && key <= "8") {
-        if (S.active >= 0) failTrace();
         startTrace(Number(key) - 1);
     } else if (key === "q" || key === "Q") {
         newGame();
@@ -205,7 +210,6 @@ function render() {
         li.textContent = (w + 1) + " " + upper(Array.from(WORDLISTS[lang][S.words[w]]).join(""));
         li.className = S.state[w] === 2 ? "solved" : S.state[w] === 1 ? "active" : "idle";
         li.onclick = () => {
-            if (S.active >= 0) failTrace();
             startTrace(w);
             render();
         };
