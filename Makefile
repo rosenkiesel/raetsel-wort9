@@ -19,7 +19,11 @@ $(PATHS_H): $(GEN)
 $(GEN): tools/gen_paths.c
 	$(CC) $(CFLAGS) -o $@ $<
 
+test: $(BIN) $(PATHS_H)
+	$(CC) $(CFLAGS) -Isrc -o /tmp/test_alt_path tests/test_alt_path.c src/01_words.c src/03_grid.c src/04_puzzle.c src/05_session.c
+	/tmp/test_alt_path
+
 clean:
 	rm -f $(GEN) $(BIN)
 
-.PHONY: all clean
+.PHONY: all clean test
