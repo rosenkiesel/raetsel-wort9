@@ -16,7 +16,14 @@ steuert den Ablauf → `input` liest die Tastatur → `render` zeichnet.
 | `src/session.c/.h` | Zustandsautomat der Interaktion: reine Navigation (Cursor mit Pfeiltasten) ↔ aktives Wort (Ziffer 1–8 gewählt, Pfad wird abgelaufen); Fehltritt verwirft die Auswahl; 9. Buchstabe markiert das Wort als gelöst |
 | `src/input.c/.h` | Tastatur im Raw-Modus (termios): Pfeiltasten (Escape-Sequenzen) und Ziffern 1–8 als abstrakte Key-Events |
 | `src/render.c/.h` | Zeichnen des Metablocks auf der Konsole: 8 Blöcke mit je 3x3 Feldern, Cursor, aktiver Pfad, Wortfarben (grau = ungelöst, gelb = aktives Wort, grün = gelöst), Wortliste am Rand |
-| `Makefile` | Build (`cc -std=c11 -Wall -Wextra`), ausführbares Binary `wort9` |
+| `Makefile` | Build (`cc -std=c11 -Wall -Wextra`), ausführbares Binary `wort9`, Generierung von `src/paths.h` |
+
+## Generierte Daten und Tools
+
+| Datei | Verantwortung |
+|---|---|
+| `tools/gen_paths.c` | Hilfsprogramm: erzeugt per DFS alle gültigen Faltungen eines 3x3-Blocks (Pfade über alle 9 Felder, nur 4er-Nachbarschaft) – 40 gerichtete Pfade (20 bis auf Umkehrung) |
+| `src/paths.h` | generierter Header (`make`), nicht von Hand editieren. Enthält `PATH_COUNT` und `PATHS[PATH_COUNT][9]`; `PATHS[i][k]` ist der Zellindex (`row*3+col`, 0..8) des k-ten Buchstabens. `grid.c` wählt daraus zufällig eine Platzierung |
 
 ## Spielzustand (Kurzfassung)
 
