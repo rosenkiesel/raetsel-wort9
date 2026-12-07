@@ -40,9 +40,20 @@ Zuerst als **C**-Konsolen-App (Linux), später ggf. weitere Frontends.
 ### Build & Start
 
 ```sh
-make            # baut tools/gen_paths, src/paths.h und das Binary wort9
+make            # baut tools/gen_paths, src/02_paths.h und das Binary wort9
 ./wort9                     # mit german-sorted.txt
 ./wort9 english-gb-sorted.txt
 ```
 
 Modul-Aufteilung siehe `ARCHITECTURE.md`.
+
+### Web-Version (statisches HTML + clientseitiges JS)
+
+```sh
+make webdata    # generiert web/words.js und web/paths.js
+# dann web/index.html über einen beliebigen statischen Server öffnen, z. B.:
+python3 -m http.server 8000    # → http://localhost:8000/web/
+```
+
+Gleiche Regeln wie die Konsolen-App: Pfeiltasten, Ziffer 1–8, nur 4er-Nachbarschaft,
+Großanzeige im Grid, grau/gelb/grün. Sprachwahl de/en oben rechts, `q` startet ein neues Spiel.

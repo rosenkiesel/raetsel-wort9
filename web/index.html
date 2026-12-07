@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>raetsel-wort9</title>
+<style>
+  body { font-family: sans-serif; background: #1e1e1e; color: #ddd; display: flex; gap: 24px; padding: 16px; }
+  #board { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; }
+  .block { display: grid; grid-template-columns: repeat(3, 30px); gap: 2px; padding: 4px; background: #2a2a2a; border-radius: 4px; }
+  .block.free { background: transparent; }
+  .cell { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+          font-size: 18px; font-weight: bold; border-radius: 3px; background: #333; }
+  .cell.idle { color: #999; }
+  .cell.active { color: #ffe14d; }
+  .cell.solved { color: #4dff6a; }
+  .cell.cursor { outline: 3px solid #fff; outline-offset: -3px; }
+  #side { min-width: 220px; }
+  #wordlist { list-style: none; padding: 0; font-size: 18px; font-weight: bold; }
+  #wordlist li.idle { color: #999; }
+  #wordlist li.active { color: #ffe14d; }
+  #wordlist li.solved { color: #4dff6a; }
+  #status { margin-top: 12px; color: #aaa; }
+  button { margin-right: 6px; }
+</style>
+</head>
+<body>
+  <div id="board"></div>
+  <div id="side">
+    <div>
+      <button onclick="setLang('de')">Deutsch</button>
+      <button onclick="setLang('en')">English</button>
+    </div>
+    <ol id="wordlist"></ol>
+    <div id="status"></div>
+  </div>
+  <script src="words.js"></script>
+  <script src="paths.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

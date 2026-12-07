@@ -21,6 +21,10 @@ $(GEN): tools/gen_paths.c
 
 TESTSRC = src/01_words.c src/03_grid.c src/04_puzzle.c src/05_session.c
 
+webdata: $(PATHS_H)
+	mkdir -p web
+	python3 tools/gen_webdata.py
+
 test: $(BIN) $(PATHS_H)
 	$(CC) $(CFLAGS) -Isrc -o /tmp/test_alt_path tests/test_alt_path.c $(TESTSRC)
 	$(CC) $(CFLAGS) -Isrc -o /tmp/test_shared_prefix tests/test_shared_prefix.c $(TESTSRC)
@@ -30,4 +34,4 @@ test: $(BIN) $(PATHS_H)
 clean:
 	rm -f $(GEN) $(BIN)
 
-.PHONY: all clean test
+.PHONY: all clean test webdata

@@ -1,0 +1,200 @@
+/* raetsel-wort9 web version - same rules as the C console app. */
+"use strict";
+
+const FREE = 1;
+const NWORDS = 8;
+
+let S = null;
+let lang = "de";
+
+function upper(s) {
+    return s.replace(/ß/g, "ẞ").toUpperCase();
+}
+
+function wordChars(dataIdx) {
+    return Array.from(WORDLISTS[lang][dataIdx]);
+}
+
+function blockOfMeta(cell) {
+    const mr = Math.floor(cell / 9), mc = cell % 9;
+    return Math.floor(mr / 3) * 3 + Math.floor(mc / 3);
+}
+
+function gridContains(g, r, c) {
+    return r >= g.baseRow && r < g.baseRow + 3 && c >= g.baseCol && c < g.baseCol + 3;
+}
+
+function gridCellsAdjacent(g, r1, c1, r2, c2) {
+    if (!gridContains(g, r1, c1) || !gridContains(g, r2, c2)) return false;
+    return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+}
+
+function gridCharRaw(g, r, c) {
+    if (!gridContains(g, r, c)) return "";
+    const local = (r - g.baseRow) * 3 + (c - g.baseCol);
+    const k = PATHS_INV[g.chosenPath][local];
+    if (k < 0) return "";
+    return wordChars(g.wordIdx)[k];
+}
+
+function gridCharAt(g, r, c) {
+    const ch = gridCharRaw(g, r, c);
+    return ch === "" ? "" : upper(ch);
+}
+
+function gridCharMatches(g, r, c, dataIdx, n) {
+    const at = gridCharRaw(g, r, c);
+    if (at === "") return false;
+    return upper(at) === upper(wordChars(dataIdx)[n]);
+}
+
+function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function newGame() {
+    const list = WORDLISTS[lang];
+    const picked = shuffle([...Array(list.length).keys()]).slice(0, NWORDS);
+    picked.sort((a, b) => (upper(list[a]) < upper(list[b]) ? -1 : 1));
+
+    const cells = shuffle([0, 2, 3, 4, 5, 6, 7, 8]);
+    const blocks = [];
+    for (let i = 0; i < 9; i++) blocks.push({ chosenPath: -1, wordIdx: -1, baseRow: -1, baseCol: -1 });
+    const blockOfWord = [];
+    for (let w = 0; w < NWORDS; w++) {
+        const cell = cells[w];
+        blocks[cell] = {
+            chosenPath: Math.floor(Math.random() * PATH_COUNT),
+            wordIdx: picked[w],
+            baseRow: Math.floor(cell / 3) * 3,
+            baseCol: (cell % 3) * 3,
+        };
+        blockOfWord[w] = cell;
+    }
+    S = { blocks, words: picked, blockOfWord, state: new Array(NWORDS).fill(0),
+          cursor: 0, active: -1, trace: [], done: false };
+    render();
+}
+
+function slotOfBlock(blk) {
+    const data = S.blocks[blk].wordIdx;
+    return S.words.indexOf(data);
+}
+
+function inTrace(cell) {
+    return S.trace.includes(cell);
+}
+
+function moveCursor(dmr, dmc) {
+    const mr = Math.floor(S.cursor / 9) + dmr, mc = S.cursor % 9 + dmc;
+    if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9) return;
+    S.cursor = mr * 9 + mc;
+}
+
+function failTrace() {
+    if (S.active >= 0) S.state[S.active] = 0;
+    S.active = -1;
+    S.trace = [];
+}
+
+function startTrace(w) {
+    if (S.state[w] === 2) return;
+    const blk = blockOfMeta(S.cursor);
+    const mr = Math.floor(S.cursor / 9), mc = S.cursor % 9;
+    if (!gridCharMatches(S.blocks[blk], mr, mc, S.words[w], 0)) return;
+    S.active = w;
+    S.state[w] = 1;
+    S.trace = [S.cursor];
+}
+
+function extendTrace(dmr, dmc) {
+    const last = S.trace[S.trace.length - 1];
+    const mr = Math.floor(last / 9) + dmr, mc = last % 9 + dmc;
+    if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9) return failTrace();
+    const cell = mr * 9 + mc;
+    const g = S.blocks[blockOfMeta(last)];
+    if (!gridCellsAdjacent(g, Math.floor(last / 9), last % 9, mr, mc)) return failTrace();
+    if (!gridCharMatches(g, mr, mc, S.words[S.active], S.trace.length)) return failTrace();
+    if (inTrace(cell)) return failTrace();
+    S.trace.push(cell);
+    S.cursor = cell;
+    if (S.trace.length === 9) {
+        S.state[S.active] = 2;
+        S.active = -1;
+        S.trace = [];
+        if (S.state.every(st => st === 2)) S.done = true;
+    }
+}
+
+function handleKey(key) {
+    const dirs = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (dirs[key]) {
+        const [dmr, dmc] = dirs[key];
+        if (S.active >= 0) extendTrace(dmr, dmc); else moveCursor(dmr, dmc);
+    } else if (key >= "1" && key <= "8") {
+        if (S.active >= 0) failTrace();
+        startTrace(Number(key) - 1);
+    } else if (key === "q" || key === "Q") {
+        newGame();
+        return;
+    } else {
+        return;
+    }
+    render();
+}
+
+function render() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+    for (let br = 0; br < 3; br++) {
+        for (let bc = 0; bc < 3; bc++) {
+            const blk = br * 3 + bc;
+            const div = document.createElement("div");
+            div.className = "block" + (blk === FREE ? " free" : "");
+            if (blk !== FREE) {
+                const g = S.blocks[blk];
+                const slot = slotOfBlock(blk);
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        const cell = document.createElement("div");
+                        const meta = (g.baseRow + r) * 9 + (g.baseCol + c);
+                        cell.className = "cell";
+                        cell.textContent = gridCharAt(g, g.baseRow + r, g.baseCol + c);
+                        let st = slot >= 0 ? S.state[slot] : 0;
+                        if (st === 1 && !inTrace(meta)) st = 0;
+                        cell.classList.add(st === 2 ? "solved" : st === 1 ? "active" : "idle");
+                        if (meta === S.cursor) cell.classList.add("cursor");
+                        div.appendChild(cell);
+                    }
+                }
+            }
+            board.appendChild(div);
+        }
+    }
+
+    const list = document.getElementById("wordlist");
+    list.innerHTML = "";
+    for (let w = 0; w < NWORDS; w++) {
+        const li = document.createElement("li");
+        li.textContent = (w + 1) + " " + upper(Array.from(WORDLISTS[lang][S.words[w]]).join(""));
+        li.className = S.state[w] === 2 ? "solved" : S.state[w] === 1 ? "active" : "idle";
+        list.appendChild(li);
+    }
+    document.getElementById("status").textContent = S.done ? "Alle Wörter gelöst! (q = neues Spiel)" : "Pfeiltasten: Cursor / Wort ablaufen | 1-8: Wort wählen | q: neues Spiel";
+}
+
+function setLang(l) {
+    lang = l;
+    newGame();
+}
+
+document.addEventListener("keydown", e => {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+    handleKey(e.key);
+});
+
+newGame();
