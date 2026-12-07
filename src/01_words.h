@@ -4,8 +4,6 @@
 #include <stdbool.h>
 
 #define WORD_LEN 9
-#define WORD_CELL 5
-#define WORDS_CAP 1024
 
 /* loads wordlist from file UTF-8 file */
 int words_load(const char *path);

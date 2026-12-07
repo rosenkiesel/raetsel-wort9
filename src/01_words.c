@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define WORD_CELL 5
+#define WORDS_CAP 1024
+
 static char words_data[WORDS_CAP][WORD_LEN][WORD_CELL];
 static int words_n;
 
