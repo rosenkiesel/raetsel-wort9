@@ -9,7 +9,7 @@
 
 typedef struct {
     Grid blocks[9];
-    char words[NWORDS][WORD_MAX];
+    int words[NWORDS];
     int block_of_word[NWORDS];
     int state[NWORDS];
 } Puzzle;

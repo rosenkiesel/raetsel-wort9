@@ -10,17 +10,12 @@ void grid_clear(Grid *g)
     g->word = -1;
 }
 
-void grid_place(Grid *g, const char *word, const unsigned char *path, int word_idx)
+void grid_place(Grid *g, int word_slot, int data_idx, const unsigned char *path)
 {
     grid_clear(g);
-    const unsigned char *p = (const unsigned char *)word;
-    for (int k = 0; k < 9; k++) {
-        int len = words_utf8_char_len(p);
-        memcpy(g->letters[path[k]], p, len);
-        g->letters[path[k]][len] = 0;
-        p += len;
-    }
-    g->word = word_idx;
+    for (int k = 0; k < WORD_LEN; k++)
+        strcpy(g->letters[path[k]], words_char(data_idx, k));
+    g->word = word_slot;
 }
 
 int cells_adjacent(int a, int b)

@@ -10,7 +10,7 @@ steuert den Ablauf → `input` liest die Tastatur → `render` zeichnet.
 | Datei | Verantwortung |
 |---|---|
 | `src/main.c` | Einstiegspunkt: Session initialisieren, Hauptschleife (Eingabe → State-Update → Rendern), sauberes Beenden |
-| `src/words.c/.h` | Wortlisten laden (`german-sorted.txt`, `english-gb-sorted.txt`), filtern auf exakt 9 Buchstaben, zufällige Auswahl ohne Dopplung |
+| `src/words.c/.h` | Kapselt Wortdaten und UTF-8-Wissen: lädt die Liste in das interne `static words_data[1024][9][5]` (Implementation detail), filtert auf 9 Buchstaben; Zugriff nur über Funktionen (`words_load`, `words_count`, `words_char`, `words_pick`) |
 | `src/grid.c/.h` | Ein 3x3-Block: Buchstaben-Belegung, Prüfung der 4er-Nachbarschaft (nur orthogonal), Generierung eines gültigen Pfads für ein 9-Buchstaben-Wort (zufälliger Start, random walk über benachbarte Felder) |
 | `src/puzzle.c/.h` | Eine Rätsel-Session zusammenstellen: 8 zufällige Wörter, 8 Blöcke im 3x3-Metablock (oben Mitte frei), Zuordnung Wort ↔ Block, Lösungszustand (grau/grün) |
 | `src/session.c/.h` | Zustandsautomat der Interaktion: reine Navigation (Cursor mit Pfeiltasten) ↔ aktives Wort (Ziffer 1–8 gewählt, Pfad wird abgelaufen); Fehltritt verwirft die Auswahl; 9. Buchstabe markiert das Wort als gelöst |

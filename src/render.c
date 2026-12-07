@@ -40,9 +40,12 @@ void render(const Session *s)
         printf("\n");
     }
     printf("\n");
-    for (int w = 0; w < NWORDS; w++)
-        printf("%s%d %s\033[0m\n", state_color(s->puzzle.state[w]), w + 1,
-               s->puzzle.words[w]);
+    for (int w = 0; w < NWORDS; w++) {
+        printf("%s%d ", state_color(s->puzzle.state[w]), w + 1);
+        for (int k = 0; k < WORD_LEN; k++)
+            printf("%s", words_char(s->puzzle.words[w], k));
+        printf("\033[0m\n");
+    }
     printf("\nPfeiltasten: Cursor / Wort ablaufen | 1-8: Wort waehlen | q: Ende\n");
     int all = 1;
     for (int w = 0; w < NWORDS; w++)

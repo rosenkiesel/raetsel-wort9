@@ -44,9 +44,8 @@ static void start_trace(Session *s, int w)
     int local = (s->cursor / 9 % 3) * 3 + (s->cursor % 9) % 3;
     if (s->puzzle.blocks[blk].word != w)
         return;
-    char c0[5];
-    words_utf8_char_at(s->puzzle.words[w], 0, c0);
-    if (strcmp(s->puzzle.blocks[blk].letters[local], c0) != 0)
+    if (strcmp(s->puzzle.blocks[blk].letters[local],
+               words_char(s->puzzle.words[w], 0)) != 0)
         return;
     s->active = w;
     s->puzzle.state[w] = 1;
@@ -69,9 +68,8 @@ static void extend_trace(Session *s, int dmr, int dmc)
         return;
     }
     int local = (mr % 3) * 3 + (mc % 3);
-    char want[5];
-    words_utf8_char_at(s->puzzle.words[s->active], s->trace_len, want);
-    if (strcmp(s->puzzle.blocks[puzzle_block_of_meta(cell)].letters[local], want) != 0) {
+    if (strcmp(s->puzzle.blocks[puzzle_block_of_meta(cell)].letters[local],
+               words_char(s->puzzle.words[s->active], s->trace_len)) != 0) {
         fail_trace(s);
         return;
     }
