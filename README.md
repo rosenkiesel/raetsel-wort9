@@ -6,7 +6,7 @@ Wort-Rätsel mit 9-Buchstaben-Wörtern auf einem 3x3-Raster.
 
 Ein Wort mit 9 Buchstaben wird so in ein 3x3-Raster eingetragen, dass
 aufeinanderfolgende Buchstaben in **benachbarten Feldern** stehen
-(8er-Nachbarschaft: auch diagonal erlaubt).
+(**4er-Nachbarschaft**: nur orthogonal, keine Diagonalen).
 
 Eine Rätsel-Session stellt **8 zufällig gewählte Wörter** und die
 **8 Blöcke**, in denen die Wörter liegen. Der Nutzer muss herausfinden,
@@ -23,9 +23,10 @@ welches Wort in welchem Block ist und wie es dort hinein gelegt wurde.
   das Feld **oben Mitte** bleibt frei.
 - **Pfeiltasten** bewegen den Cursor über das Metablock.
 - **Ziffer 1–8** wählt das Wort, dessen Anfang man gefunden glaubt.
+  Das gerade versuchte Wort wird **gelb** dargestellt.
 - Danach wird das Wort mit den **Pfeiltasten abgelaufen**; jeder Schritt
-  muss auf einen benachbarten Buchstaben führen.
-- Erreicht man den **9. Buchstaben**, wechselt das Wort von **grau zu grün**.
+  muss auf einen orthogonal benachbarten Buchstaben führen.
+- Erreicht man den **9. Buchstaben**, wechselt das Wort von **gelb zu grün**.
 - Ein **Fehltritt** (kein benachbarter nächster Buchstabe) verwirft die
   Auswahl und man landet wieder in der reinen Navigation ohne selektiertes Wort.
 
