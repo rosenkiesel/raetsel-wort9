@@ -19,9 +19,13 @@ $(PATHS_H): $(GEN)
 $(GEN): tools/gen_paths.c
 	$(CC) $(CFLAGS) -o $@ $<
 
+TESTSRC = src/01_words.c src/03_grid.c src/04_puzzle.c src/05_session.c
+
 test: $(BIN) $(PATHS_H)
-	$(CC) $(CFLAGS) -Isrc -o /tmp/test_alt_path tests/test_alt_path.c src/01_words.c src/03_grid.c src/04_puzzle.c src/05_session.c
+	$(CC) $(CFLAGS) -Isrc -o /tmp/test_alt_path tests/test_alt_path.c $(TESTSRC)
+	$(CC) $(CFLAGS) -Isrc -o /tmp/test_shared_prefix tests/test_shared_prefix.c $(TESTSRC)
 	/tmp/test_alt_path
+	/tmp/test_shared_prefix
 
 clean:
 	rm -f $(GEN) $(BIN)
