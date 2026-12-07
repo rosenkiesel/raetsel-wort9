@@ -1,6 +1,7 @@
 #include "session.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 static int meta_free(int cell)
 {
@@ -43,7 +44,9 @@ static void start_trace(Session *s, int w)
     int local = (s->cursor / 9 % 3) * 3 + (s->cursor % 9) % 3;
     if (s->puzzle.blocks[blk].word != w)
         return;
-    if (s->puzzle.blocks[blk].letters[local] != s->puzzle.words[w][0])
+    char c0[5];
+    words_utf8_char_at(s->puzzle.words[w], 0, c0);
+    if (strcmp(s->puzzle.blocks[blk].letters[local], c0) != 0)
         return;
     s->active = w;
     s->puzzle.state[w] = 1;
@@ -66,8 +69,9 @@ static void extend_trace(Session *s, int dmr, int dmc)
         return;
     }
     int local = (mr % 3) * 3 + (mc % 3);
-    if (s->puzzle.blocks[puzzle_block_of_meta(cell)].letters[local] !=
-        s->puzzle.words[s->active][s->trace_len]) {
+    char want[5];
+    words_utf8_char_at(s->puzzle.words[s->active], s->trace_len, want);
+    if (strcmp(s->puzzle.blocks[puzzle_block_of_meta(cell)].letters[local], want) != 0) {
         fail_trace(s);
         return;
     }

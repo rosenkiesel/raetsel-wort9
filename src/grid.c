@@ -1,5 +1,7 @@
 #include "grid.h"
 
+#include "words.h"
+
 #include <string.h>
 
 void grid_clear(Grid *g)
@@ -11,8 +13,13 @@ void grid_clear(Grid *g)
 void grid_place(Grid *g, const char *word, const unsigned char *path, int word_idx)
 {
     grid_clear(g);
-    for (int k = 0; k < 9; k++)
-        g->letters[path[k]] = word[k];
+    const unsigned char *p = (const unsigned char *)word;
+    for (int k = 0; k < 9; k++) {
+        int len = words_utf8_char_len(p);
+        memcpy(g->letters[path[k]], p, len);
+        g->letters[path[k]][len] = 0;
+        p += len;
+    }
     g->word = word_idx;
 }
 

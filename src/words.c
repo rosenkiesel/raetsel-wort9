@@ -13,6 +13,24 @@ int words_utf8_len(const char *s)
     return n;
 }
 
+int words_utf8_char_len(const unsigned char *p)
+{
+    int len = 1;
+    while (len < 4 && p[len] && (p[len] & 0xC0) == 0x80)
+        len++;
+    return len;
+}
+
+void words_utf8_char_at(const char *s, int k, char out[5])
+{
+    const unsigned char *p = (const unsigned char *)s;
+    for (int i = 0; i < k; i++)
+        p += words_utf8_char_len(p);
+    int len = words_utf8_char_len(p);
+    memcpy(out, p, len);
+    out[len] = 0;
+}
+
 int words_load(const char *path, char out[][WORD_MAX], int max)
 {
     FILE *f = fopen(path, "r");

@@ -27,13 +27,15 @@ void render(const Session *s)
                 continue;
             }
             int local = (mr % 3) * 3 + (mc % 3);
-            char ch = s->puzzle.blocks[blk].letters[local];
+            const char *ch = s->puzzle.blocks[blk].letters[local];
+            if (!ch[0])
+                ch = " ";
             int w = s->puzzle.blocks[blk].word;
             int st = w >= 0 ? s->puzzle.state[w] : 0;
             if (cell == s->cursor)
-                printf("\033[7m%s %c \033[0m", state_color(st), ch ? ch : ' ');
+                printf("\033[7m%s %s \033[0m", state_color(st), ch);
             else
-                printf("%s %c \033[0m", state_color(st), ch ? ch : ' ');
+                printf("%s %s \033[0m", state_color(st), ch);
         }
         printf("\n");
     }

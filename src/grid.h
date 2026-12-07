@@ -2,7 +2,7 @@
 #define GRID_H
 
 typedef struct {
-    char letters[9];
+    char letters[9][5]; /* UTF-8 character per cell (max 4 bytes + NUL), empty = "" */
     int word;
 } Grid;
 
