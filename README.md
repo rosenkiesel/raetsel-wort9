@@ -55,5 +55,7 @@ make webdata    # generiert web/words.js und web/paths.js
 python3 -m http.server 8000    # → http://localhost:8000/web/
 ```
 
-Gleiche Regeln wie die Konsolen-App: Pfeiltasten, Ziffer 1–8, nur 4er-Nachbarschaft,
-Großanzeige im Grid, grau/gelb/grün. Sprachwahl de/en oben rechts, `q` startet ein neues Spiel.
+Gleiche Regeln wie die Konsolen-App: Pfeiltasten **oder Mausklick/Tap auf Nachbarfelder**
+(vom Cursor aus, vergrößerte Klickfläche), Ziffer 1–8, nur 4er-Nachbarschaft,
+Großanzeige im Grid, grau/gelb/grün (nur abgelaufene Buchstaben gelb).
+Sprachwahl de/en oben rechts, `q` startet ein neues Spiel.

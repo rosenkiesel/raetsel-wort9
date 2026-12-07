@@ -137,10 +137,14 @@ function isNeighborOfCursor(meta) {
 }
 
 function clickCell(meta) {
-    const dmr = Math.floor(meta / 9) - Math.floor(S.cursor / 9);
-    const dmc = meta % 9 - S.cursor % 9;
-    if (Math.abs(dmr) + Math.abs(dmc) !== 1) return;
-    if (S.active >= 0) extendTrace(dmr, dmc); else moveCursor(dmr, dmc);
+    if (S.active >= 0) {
+        const dmr = Math.floor(meta / 9) - Math.floor(S.cursor / 9);
+        const dmc = meta % 9 - S.cursor % 9;
+        if (Math.abs(dmr) + Math.abs(dmc) !== 1) return;
+        extendTrace(dmr, dmc);
+    } else {
+        S.cursor = meta;
+    }
     render();
 }
 
@@ -183,7 +187,7 @@ function render() {
                         else cell.classList.add("idle");
                     }
                     if (metaCell === S.cursor) cell.classList.add("cursor");
-                    if (isNeighborOfCursor(metaCell)) {
+                    if (S.active < 0 || isNeighborOfCursor(metaCell)) {
                         cell.classList.add("nav");
                         cell.onclick = () => clickCell(metaCell);
                     }
@@ -200,6 +204,11 @@ function render() {
         const li = document.createElement("li");
         li.textContent = (w + 1) + " " + upper(Array.from(WORDLISTS[lang][S.words[w]]).join(""));
         li.className = S.state[w] === 2 ? "solved" : S.state[w] === 1 ? "active" : "idle";
+        li.onclick = () => {
+            if (S.active >= 0) failTrace();
+            startTrace(w);
+            render();
+        };
         list.appendChild(li);
     }
     document.getElementById("status").textContent = S.done ? "Alle Wörter gelöst! (q = neues Spiel)" : "Pfeiltasten: Cursor / Wort ablaufen | 1-8: Wort wählen | q: neues Spiel";
