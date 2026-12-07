@@ -1,7 +1,7 @@
-#include "puzzle.h"
+#include "04_puzzle.h"
 
-#include "custom_error.h"
-#include "paths.h"
+#include "00_custom_error.h"
+#include "02_paths.h"
 
 #include <stdlib.h>
 

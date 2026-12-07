@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include "input.h"
-#include "render.h"
-#include "session.h"
+#include "06_input.h"
+#include "07_render.h"
+#include "05_session.h"
 
 int main(int argc, char **argv)
 {

@@ -1,8 +1,8 @@
 #ifndef SESSION_H
 #define SESSION_H
 
-#include "input.h"
-#include "puzzle.h"
+#include "06_input.h"
+#include "04_puzzle.h"
 
 typedef struct {
     Puzzle puzzle;

@@ -9,22 +9,22 @@ steuert den Ablauf → `input` liest die Tastatur → `render` zeichnet.
 
 | Datei | Verantwortung |
 |---|---|
-| `src/main.c` | Einstiegspunkt: Session initialisieren, Hauptschleife (Eingabe → State-Update → Rendern), sauberes Beenden |
-| `src/custom_error.h` | `MY_ASSERT(cnd, msg)`: bei Verletzung `fprintf` von Datei, Zeilennummer, msg und `#cnd` auf stderr, dann `exit(EXIT_FAILURE)` |
-| `src/words.c/.h` | Kapselt Wortdaten und UTF-8-Wissen: lädt die Liste in das interne `static words_data[1024][9][5]` (Implementation detail), filtert auf 9 Buchstaben (per `MY_ASSERT`); Zugriff nur über Funktionen (`words_load`, `words_count`, `words_char`, `words_pick`) |
-| `src/grid.c/.h` | Ein 3x3-Block: Buchstaben-Belegung, Prüfung der 4er-Nachbarschaft (nur orthogonal), Generierung eines gültigen Pfads für ein 9-Buchstaben-Wort (zufälliger Start, random walk über benachbarte Felder) |
-| `src/puzzle.c/.h` | Eine Rätsel-Session zusammenstellen: 8 zufällige Wörter, 8 Blöcke im 3x3-Metablock (oben Mitte frei), Zuordnung Wort ↔ Block, Lösungszustand (grau/grün) |
-| `src/session.c/.h` | Zustandsautomat der Interaktion: reine Navigation (Cursor mit Pfeiltasten) ↔ aktives Wort (Ziffer 1–8 gewählt, Pfad wird abgelaufen); Fehltritt verwirft die Auswahl; 9. Buchstabe markiert das Wort als gelöst |
-| `src/input.c/.h` | Tastatur im Raw-Modus (termios): Pfeiltasten (Escape-Sequenzen) und Ziffern 1–8 als abstrakte Key-Events |
-| `src/render.c/.h` | Zeichnen des Metablocks auf der Konsole: 8 Blöcke mit je 3x3 Feldern, Cursor, aktiver Pfad, Wortfarben (grau = ungelöst, gelb = aktives Wort, grün = gelöst), Wortliste am Rand |
-| `Makefile` | Build (`cc -std=c11 -Wall -Wextra`), ausführbares Binary `wort9`, Generierung von `src/paths.h` |
+| `src/08_main.c` | Einstiegspunkt: Session initialisieren, Hauptschleife (Eingabe → State-Update → Rendern), sauberes Beenden |
+| `src/00_custom_error.h` | `MY_ASSERT(cnd, msg)`: bei Verletzung `fprintf` von Datei, Zeilennummer, msg und `#cnd` auf stderr, dann `exit(EXIT_FAILURE)` |
+| `src/01_words.c/.h` | Kapselt Wortdaten und UTF-8-Wissen: lädt die Liste in das interne `static words_data[1024][9][5]` (Implementation detail), filtert auf 9 Buchstaben (per `MY_ASSERT`); Zugriff nur über Funktionen (`words_load`, `words_count`, `words_char`, `words_pick`) |
+| `src/03_grid.c/.h` | Ein 3x3-Block: Buchstaben-Belegung, Prüfung der 4er-Nachbarschaft (nur orthogonal), Generierung eines gültigen Pfads für ein 9-Buchstaben-Wort (zufälliger Start, random walk über benachbarte Felder) |
+| `src/04_puzzle.c/.h` | Eine Rätsel-Session zusammenstellen: 8 zufällige Wörter, 8 Blöcke im 3x3-Metablock (oben Mitte frei), Zuordnung Wort ↔ Block, Lösungszustand (grau/grün) |
+| `src/05_session.c/.h` | Zustandsautomat der Interaktion: reine Navigation (Cursor mit Pfeiltasten) ↔ aktives Wort (Ziffer 1–8 gewählt, Pfad wird abgelaufen); Fehltritt verwirft die Auswahl; 9. Buchstabe markiert das Wort als gelöst |
+| `src/06_input.c/.h` | Tastatur im Raw-Modus (termios): Pfeiltasten (Escape-Sequenzen) und Ziffern 1–8 als abstrakte Key-Events |
+| `src/07_render.c/.h` | Zeichnen des Metablocks auf der Konsole: 8 Blöcke mit je 3x3 Feldern, Cursor, aktiver Pfad, Wortfarben (grau = ungelöst, gelb = aktives Wort, grün = gelöst), Wortliste am Rand |
+| `Makefile` | Build (`cc -std=c11 -Wall -Wextra`), ausführbares Binary `wort9`, Generierung von `src/02_paths.h` |
 
 ## Generierte Daten und Tools
 
 | Datei | Verantwortung |
 |---|---|
 | `tools/gen_paths.c` | Hilfsprogramm: erzeugt per DFS alle gültigen Faltungen eines 3x3-Blocks (Pfade über alle 9 Felder, nur 4er-Nachbarschaft) – 40 gerichtete Pfade (20 bis auf Umkehrung) |
-| `src/paths.h` | generierter Header (`make`), nicht von Hand editieren. Enthält `PATH_COUNT` (40) und `PATHS[PATH_COUNT][9]`; `PATHS[i][k]` ist der Zellindex (`row*3+col`, 0..8) des k-ten Buchstabens. Die Pfade sind in Äquivalenzklassen gruppiert (Drehungen, Spiegelungen, `backwards`): der lexikographisch kleinste Vertreter ist das „original #k", abgeleitete tragen einen Kommentar mit Original-Nummer und Variation. `grid.c` wählt daraus zufällig eine Platzierung |
+| `src/02_paths.h` | generierter Header (`make`), nicht von Hand editieren. Enthält `PATH_COUNT` (40) und `PATHS[PATH_COUNT][9]`; `PATHS[i][k]` ist der Zellindex (`row*3+col`, 0..8) des k-ten Buchstabens. Die Pfade sind in Äquivalenzklassen gruppiert (Drehungen, Spiegelungen, `backwards`): der lexikographisch kleinste Vertreter ist das „original #k", abgeleitete tragen einen Kommentar mit Original-Nummer und Variation. `grid.c` wählt daraus zufällig eine Platzierung |
 
 ## Spielzustand (Kurzfassung)
 

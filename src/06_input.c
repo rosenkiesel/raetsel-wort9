@@ -1,4 +1,4 @@
-#include "input.h"
+#include "06_input.h"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,6 +1,6 @@
-#include "words.h"
+#include "01_words.h"
 
-#include "custom_error.h"
+#include "00_custom_error.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -61,6 +61,11 @@ const char *words_char(int w, int k)
     MY_ASSERT(w >= 0 && w < words_n, "word index out of range");
     MY_ASSERT(k >= 0 && k < WORD_LEN, "char index out of range");
     return words_data[w][k];
+}
+
+bool words_char_same(int w1, int k1, int w2, int k2)
+{
+    return strcmp(words_char(w1, k1), words_char(w2, k2)) == 0;
 }
 
 void words_pick(int out[], int k)

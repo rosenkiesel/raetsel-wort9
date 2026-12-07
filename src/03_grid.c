@@ -1,6 +1,6 @@
-#include "grid.h"
+#include "03_grid.h"
 
-#include "words.h"
+#include "01_words.h"
 
 #include <string.h>
 

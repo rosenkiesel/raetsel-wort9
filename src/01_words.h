@@ -1,7 +1,11 @@
 #ifndef WORDS_H
 #define WORDS_H
 
+#include <stdbool.h>
+
 #define WORD_LEN 9
+#define WORD_CELL 5
+#define WORDS_CAP 1024
 
 /* loads wordlist from file UTF-8 file */
 int words_load(const char *path);
@@ -14,5 +18,8 @@ void words_pick(int out[], int k);
 
 /* compare characters from two words */
 bool words_char_same(int w1, int k1, int w2, int k2);
+
+/* k-th UTF-8 character of word w as string (internal storage, do not modify) */
+const char *words_char(int w, int k);
 
 #endif

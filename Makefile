@@ -2,9 +2,9 @@ CC ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -O2
 
 GEN = tools/gen_paths
-PATHS_H = src/paths.h
+PATHS_H = src/02_paths.h
 BIN = wort9
-SRC = src/main.c src/words.c src/grid.c src/puzzle.c src/session.c src/input.c src/render.c
+SRC = src/08_main.c src/01_words.c src/03_grid.c src/04_puzzle.c src/05_session.c src/06_input.c src/07_render.c
 HDR = $(wildcard src/*.h)
 
 all: $(BIN) $(PATHS_H)

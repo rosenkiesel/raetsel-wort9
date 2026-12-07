@@ -1,8 +1,8 @@
 #ifndef PUZZLE_H
 #define PUZZLE_H
 
-#include "grid.h"
-#include "words.h"
+#include "03_grid.h"
+#include "01_words.h"
 
 #define META_FREE 1
 #define NWORDS 8
