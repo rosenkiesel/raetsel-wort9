@@ -96,6 +96,7 @@ int main(int argc, char **argv)
     static int class_orig[MAX_PATHS / 2 + 1];
     int nclass = 0;
     static int members[MAX_PATHS];
+    static int emit_order[MAX_PATHS];
     int nmembers;
 
     for (int r = 0; r < N; r++)
@@ -189,10 +190,23 @@ int main(int argc, char **argv)
             for (int k2 = 0; k2 < CELLS; k2++)
                 fprintf(f, "%d%s", paths[m][k2], k2 < CELLS - 1 ? ", " : "");
             fprintf(f, "}%s /* %s */\n", row < path_count - 1 ? "," : "", comment);
+            emit_order[row] = m;
             row++;
         }
     }
 
+    fprintf(f, "};\n\n");
+    fprintf(f, "/* PATHS_INV[i][cell] = position k of cell in path i (PATHS[i][k] == cell). */\n");
+    fprintf(f, "static const unsigned char PATHS_INV[PATH_COUNT][9] = {\n");
+    for (int i = 0; i < path_count; i++) {
+        unsigned char inv[CELLS];
+        for (int k = 0; k < CELLS; k++)
+            inv[paths[emit_order[i]][k]] = (unsigned char)k;
+        fprintf(f, "    {");
+        for (int c = 0; c < CELLS; c++)
+            fprintf(f, "%d%s", inv[c], c < CELLS - 1 ? ", " : "");
+        fprintf(f, "}%s\n", i < path_count - 1 ? "," : "");
+    }
     fprintf(f, "};\n\n#endif\n");
     fclose(f);
 

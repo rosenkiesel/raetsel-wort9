@@ -42,10 +42,7 @@ bool grid_cells_adjacent(Grid *g, int r1, int c1, int r2, int c2)
 
 static int path_pos_of_cell(int path, int local)
 {
-    for (int k = 0; k < WORD_LEN; k++)
-        if (PATHS[path][k] == local)
-            return k;
-    return -1;
+    return PATHS_INV[path][local];
 }
 
 bool grid_char_matches(Grid *g, int r, int c, int wordIdx, int n)
