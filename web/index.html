@@ -8,8 +8,11 @@
   #board { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; }
   .block { display: grid; grid-template-columns: repeat(3, 30px); gap: 2px; padding: 4px; background: #2a2a2a; border-radius: 4px; }
   .block.free { background: transparent; }
-  .cell { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  .cell { position: relative; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
           font-size: 18px; font-weight: bold; border-radius: 3px; background: #333; }
+  .cell.freecell { background: transparent; }
+  .cell.nav { cursor: pointer; }
+  .cell.nav::after { content: ""; position: absolute; inset: -10px; }
   .cell.idle { color: #999; }
   .cell.active { color: #ffe14d; }
   .cell.solved { color: #4dff6a; }

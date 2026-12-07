@@ -130,6 +130,20 @@ function extendTrace(dmr, dmc) {
     }
 }
 
+function isNeighborOfCursor(meta) {
+    const dmr = Math.floor(meta / 9) - Math.floor(S.cursor / 9);
+    const dmc = meta % 9 - S.cursor % 9;
+    return Math.abs(dmr) + Math.abs(dmc) === 1;
+}
+
+function clickCell(meta) {
+    const dmr = Math.floor(meta / 9) - Math.floor(S.cursor / 9);
+    const dmc = meta % 9 - S.cursor % 9;
+    if (Math.abs(dmr) + Math.abs(dmc) !== 1) return;
+    if (S.active >= 0) extendTrace(dmr, dmc); else moveCursor(dmr, dmc);
+    render();
+}
+
 function handleKey(key) {
     const dirs = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
     if (dirs[key]) {
@@ -155,21 +169,25 @@ function render() {
             const blk = br * 3 + bc;
             const div = document.createElement("div");
             div.className = "block" + (blk === FREE ? " free" : "");
-            if (blk !== FREE) {
-                const g = S.blocks[blk];
-                const slot = slotOfBlock(blk);
-                for (let r = 0; r < 3; r++) {
-                    for (let c = 0; c < 3; c++) {
-                        const cell = document.createElement("div");
-                        const meta = (g.baseRow + r) * 9 + (g.baseCol + c);
-                        cell.className = "cell";
-                        cell.textContent = gridCharAt(g, g.baseRow + r, g.baseCol + c);
-                        let st = slot >= 0 ? S.state[slot] : 0;
-                        if (st === 1 && !inTrace(meta)) st = 0;
-                        cell.classList.add(st === 2 ? "solved" : st === 1 ? "active" : "idle");
-                        if (meta === S.cursor) cell.classList.add("cursor");
-                        div.appendChild(cell);
+            const g = S.blocks[blk];
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const cell = document.createElement("div");
+                    const metaCell = ((blk === FREE ? br * 3 : g.baseRow) + r) * 9 + ((blk === FREE ? bc * 3 : g.baseCol) + c);
+                    cell.className = "cell" + (blk === FREE ? " freecell" : "");
+                    cell.textContent = blk === FREE ? "" : gridCharAt(g, g.baseRow + r, g.baseCol + c);
+                    if (blk !== FREE) {
+                        const slot = slotOfBlock(blk);
+                        if (slot >= 0 && S.state[slot] === 2) cell.classList.add("solved");
+                        else if (S.active >= 0 && inTrace(metaCell)) cell.classList.add("active");
+                        else cell.classList.add("idle");
                     }
+                    if (metaCell === S.cursor) cell.classList.add("cursor");
+                    if (isNeighborOfCursor(metaCell)) {
+                        cell.classList.add("nav");
+                        cell.onclick = () => clickCell(metaCell);
+                    }
+                    div.appendChild(cell);
                 }
             }
             board.appendChild(div);
