@@ -148,11 +148,11 @@ function isNeighborOfCursor(meta) {
 
 function clickCell(meta) {
     if (S.active >= 0) {
-        if (S.trace.length === 0 && meta === S.cursor) { tryMatchFirst(); render(); return; }
+        if (S.trace.length === 0) { S.cursor = meta; tryMatchFirst(); render(); return; }
         const dmr = Math.floor(meta / 9) - Math.floor(S.cursor / 9);
         const dmc = meta % 9 - S.cursor % 9;
         if (Math.abs(dmr) + Math.abs(dmc) !== 1) return;
-        if (S.trace.length > 0) extendTrace(dmr, dmc); else moveCursor(dmr, dmc);
+        extendTrace(dmr, dmc);
     } else {
         S.cursor = meta;
     }
@@ -207,7 +207,7 @@ function render() {
                         else cell.classList.add("idle");
                     }
                     if (metaCell === S.cursor) cell.classList.add("cursor");
-                    if (S.active < 0 || isNeighborOfCursor(metaCell)) {
+                    if (S.active < 0 || S.trace.length === 0 || isNeighborOfCursor(metaCell)) {
                         cell.classList.add("nav");
                         cell.onclick = () => clickCell(metaCell);
                     }
@@ -230,6 +230,17 @@ function render() {
     document.getElementById("status").textContent =
         S.done ? "Alle Wörter gelöst! (q = Sprache/neues Spiel)"
                : "Pfeiltasten: Cursor / Wort ablaufen | 1-8: Wort wählen | q: Sprache wählen";
+
+    const mode = S.done ? "WON" : S.active < 0 ? "NAVIGATING" : S.trace.length > 0 ? "SOLVING" : "ARMED";
+    const traceStr = S.trace.map(c => {
+        const g = S.blocks[blockOfMeta(c)];
+        return c + "(" + gridCharAt(g, Math.floor(c / 9), c % 9) + ")";
+    }).join(" ");
+    document.getElementById("debug").value =
+        "mode: " + mode + "\n" +
+        "cursor: " + S.cursor + " (row " + Math.floor(S.cursor / 9) + ", col " + (S.cursor % 9) + ")\n" +
+        "active: " + (S.active >= 0 ? (S.active + 1) + " " + upper(Array.from(WORDLISTS[lang][S.words[S.active]]).join("")) : "-") + "\n" +
+        "trace: " + (traceStr || "-");
 }
 
 function toggleLangChooser() {
