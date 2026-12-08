@@ -108,6 +108,12 @@ function resetTrace() {
     S.trace = [];
 }
 
+function deactivate() {
+    if (S.active >= 0) S.state[S.active] = 0;
+    S.active = -1;
+    S.trace = [];
+}
+
 function startTrace(w) {
     if (S.state[w] === 2) return;
     if (S.active >= 0 && S.active !== w) S.state[S.active] = 0;
@@ -123,7 +129,7 @@ function extendTrace(dmr, dmc) {
     if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9) return resetTrace();
     const cell = mr * 9 + mc;
     const g = S.blocks[blockOfMeta(last)];
-    if (!gridCellsAdjacent(g, Math.floor(last / 9), last % 9, mr, mc)) return resetTrace();
+    if (!gridCellsAdjacent(g, Math.floor(last / 9), last % 9, mr, mc)) return deactivate();
     if (!gridCharMatches(g, mr, mc, S.words[S.active], S.trace.length)) return resetTrace();
     if (inTrace(cell)) return resetTrace();
     S.trace.push(cell);

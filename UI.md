@@ -42,7 +42,8 @@ SOLVING nur die abgelaufenen Buchstaben im Grid), grün = gelöst.
 | ARMED | `CLICK_WORD(m)` / `DIGIT(m)` | m ≠ n | ARMED | Wortwechsel zu m |
 | ARMED | `CLICK_WORD(n)` (gleiches Wort) | – | NAVIGATING | Abwahl/Toggle aus |
 | SOLVING | `ARROW` / `CLICK_CELL` (Nachbar) | nächster Buchstabe passt, Feld unbesucht | SOLVING | trace wächst; bei 9 Buchstaben: grün → WON (alle gelöst) sonst NAVIGATING |
-| SOLVING | `ARROW` / `CLICK_CELL` (Nachbar) | passt nicht / Block verlassen / Feld schon im trace | ARMED | trace wird geleert, Wort bleibt aktiv (nur Web/Tablet; Konsole: NAVIGATING) |
+| SOLVING | `ARROW` / `CLICK_CELL` | **Block verlassen** (vor Lösung) | NAVIGATING | Wort wird deaktiviert (alle Geräte) |
+| SOLVING | `ARROW` / `CLICK_CELL` (Nachbar) | falscher Buchstabe / Feld schon im trace | ARMED | trace wird geleert, Wort bleibt aktiv (nur Web/Tablet; Konsole: NAVIGATING) |
 | SOLVING | `ARROW` / `CLICK_CELL` (kein Nachbar) | – | SOLVING | ignoriert |
 | SOLVING | `DIGIT(m)` / `CLICK_WORD(m)` | – | ARMED(m) | Wortwechsel |
 | WON | jedes Eingabeereignis außer `QUIT` | – | NAVIGATING | neues Rätsel |
@@ -60,8 +61,8 @@ stateDiagram-v2
     ARMED --> NAVIGATING : ARROW oder CLICK_WORD(gleiches Wort)
     ARMED --> ARMED : DIGIT(m)/CLICK_WORD(m), m≠n
     SOLVING --> SOLVING : ARROW/CLICK_CELL Nachbar, Buchstabe passt
-    SOLVING --> ARMED : Fehltritt (trace leer, Wort aktiv) [Web/Tablet]
-    SOLVING --> NAVIGATING : Fehltritt [Konsole] / 9. Buchstabe (nicht alle gelöst)
+    SOLVING --> ARMED : Fehltritt im Block, falscher Buchstabe [Web/Tablet]
+    SOLVING --> NAVIGATING : Block verlassen / Fehltritt [Konsole] / 9. Buchstabe (nicht alle gelöst)
     SOLVING --> WON : 9. Buchstabe, alle 8 gelöst
     WON --> NAVIGATING : nächste Eingabe = neues Rätsel
 ```
