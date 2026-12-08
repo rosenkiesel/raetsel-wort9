@@ -1,61 +1,141 @@
-# Bedienkonzept (UI)
+# Bedienkonzept (UI-State-Machine)
 
-Drei Modi. Intern abgebildet durch `active` (gewähltes Wort, -1 = keines) und
-`trace` (bereits gematchte Felder):
+Konsistent für alle Oberflächen: **Konsole** (Tastatur), **Web** (Maus), **Tablet** (Tap).
+Jedes Gerät bekommt ein Subset der Ereignisse, das mächtig genug ist, um alle
+nötigen Zustände zu erreichen und ein Rätsel komplett zu spielen.
 
-| Modus | Zustand |
+## 1. Zustände
+
+| Zustand | Bedeutung | Intern |
+|---|---|---|
+| `NAVIGATING` | Reine Navigation, kein Wort gewählt | `active == -1` |
+| `ARMED` | Wort gewählt, aber noch kein Startfeld gematcht | `active >= 0`, `trace` leer |
+| `SOLVING` | Trace läuft, mindestens 1 Buchstabe gematcht | `active >= 0`, `trace` nicht leer |
+| `WON` | Alle 8 Wörter gelöst | `done == true` |
+
+Farben: grau = ungelöst, gelb = gewähltes/aktives Wort (in ARMED Liste gelb, in
+SOLVING nur die abgelaufenen Buchstaben im Grid), grün = gelöst.
+
+## 2. Ereignisse (kanonisch)
+
+| Ereignis | Bedeutung |
 |---|---|
-| **navigating** | `active == -1` |
-| **armed for solving** | `active >= 0`, `trace` leer |
-| **solving** | `active >= 0`, `trace` nicht leer |
+| `ARROW(dir)` | Pfeiltaste / Swipe |
+| `DIGIT(n)` | Zifferntaste 1–8 |
+| `CLICK_CELL(cell)` | Mausklick / Tap auf ein Feld |
+| `HOVER(cell)` | Maus darüber (nur Maus) |
+| `CLICK_WORD(n)` | Klick / Tap auf Listeneintrag (Ziffer + Wort) |
+| `QUIT` | `q` / Beenden |
 
-Farben: grau = ungelöst, gelb = aktives/gewähltes Wort (im armed-Modus das ganze
-Wort in der Liste gelb, im solving nur die bereits abgelaufenen Buchstaben im
-Grid), grün = gelöst.
+## 3. Alle Übergänge pro Zustand (kanonisch)
 
-## 1. navigating
+| Von | Ereignis | Bedingung | Nach | Wirkung |
+|---|---|---|---|---|
+| NAVIGATING | `ARROW` | – | NAVIGATING | Cursor bewegt (auch durch freien Block) |
+| NAVIGATING | `HOVER(c)` | – | NAVIGATING | Cursor = c |
+| NAVIGATING | `CLICK_CELL(c)` | – | NAVIGATING | Cursor springt nach c (beliebig) |
+| NAVIGATING | `DIGIT(n)` / `CLICK_WORD(n)` | Buchstabe an Cursor passt zu Wort n | SOLVING | Wort n aktiv, Startfeld = Cursor, trace=[Cursor] |
+| NAVIGATING | `DIGIT(n)` / `CLICK_WORD(n)` | Buchstabe an Cursor passt nicht | ARMED | Wort n aktiv (gelb), trace leer |
+| ARMED | `CLICK_CELL(c)` | Buchstabe in c passt zu Wortanfang | SOLVING | Startfeld = c, trace=[c] |
+| ARMED | `CLICK_CELL(c)` | passt nicht | ARMED | nichts |
+| ARMED | `ARROW` | – | NAVIGATING | Wort wird deaktiviert |
+| ARMED | `CLICK_WORD(m)` / `DIGIT(m)` | m ≠ n | ARMED | Wortwechsel zu m |
+| ARMED | `CLICK_WORD(n)` (gleiches Wort) | – | NAVIGATING | Abwahl/Toggle aus |
+| SOLVING | `ARROW` / `CLICK_CELL` (Nachbar) | nächster Buchstabe passt, Feld unbesucht | SOLVING | trace wächst; bei 9 Buchstaben: grün → WON (alle gelöst) sonst NAVIGATING |
+| SOLVING | `ARROW` / `CLICK_CELL` (Nachbar) | passt nicht / Block verlassen / Feld schon im trace | ARMED | trace wird geleert, Wort bleibt aktiv (nur Web/Tablet; Konsole: NAVIGATING) |
+| SOLVING | `ARROW` / `CLICK_CELL` (kein Nachbar) | – | SOLVING | ignoriert |
+| SOLVING | `DIGIT(m)` / `CLICK_WORD(m)` | – | ARMED(m) | Wortwechsel |
+| WON | jedes Eingabeereignis außer `QUIT` | – | NAVIGATING | neues Rätsel |
+| * | `QUIT` | – | Ende | Spiel beendet |
 
-- **Pfeiltasten**: Cursor bewegt sich (auch durch den freien Block oben Mitte).
-- **Mouseover**: Cursor folgt der Maus (Web).
-- **Ziffer 1–8**: Wählt Wort → geht direkt in **solving** mit der aktuellen
-  Cursor-Position als Startfeld (Trace startet, wenn der Buchstabe dort zum
-  Wortanfang passt).
-- **Klick auf Wort in der Liste** (Ziffer + Wort): Wählt Wort → **armed for solving**.
-- **Klick auf Feld**: springt beliebig (Web).
+## 4. Kanonisches State-Diagramm
 
-## 2. armed for solving
-
-- Das gewählte Wort ist schon **gelb** (Liste und ggf. erster Buchstabe am Cursor).
-- **Alle Felder klickbar** (Web): der nächste Klick geht in **solving** mit der
-  geklickten Position als Startfeld.
-- **Pfeiltaste**: geht zurück in **navigating** (Wort wird deaktiviert).
-- **Ziffer/Klick auf anderes Wort**: wechselt das gewählte Wort (altes deaktiviert).
-
-## 3. solving
-
-- **Pfeiltasten** und **vergrößerte Klickfelder auf den 4-Nachbarn** des Cursor:
-  Trace wird erweitert (nur 4er-Nachbarschaft, nächster Buchstabe muss passen,
-  Feld darf nicht schon im Trace sein).
-- **9. Buchstabe erreicht**: Wort wird **grün**, Modus zurück zu **navigating**.
-- **Fehltritt**: Trace wird zurückgesetzt (zurück zu „kein Buchstabe gematcht"),
-  das Wort bleibt aber **aktiviert** → Modus **armed for solving** (nur Web-Verhalten;
-  in der C-Konsole deaktiviert der Fehltritt das Wort komplett → navigating).
-- **Ziffer/Klick auf anderes Wort**: wechselt das Wort (neues armed/solving).
-
-## Übergänge (Web)
-
-```
-navigating --Ziffer--> solving (Start = Cursor)
-navigating --Klick auf Wort--> armed
-armed      --Klick auf Feld--> solving (Start = geklicktes Feld)
-armed      --Pfeiltaste--> navigating
-solving    --9. Buchstabe--> navigating (grün)
-solving    --Fehltritt--> armed (Wort bleibt aktiv)
-navigating --Klick auf Feld--> navigating (Cursor springt)
+```mermaid
+stateDiagram-v2
+    [*] --> NAVIGATING
+    NAVIGATING --> NAVIGATING : ARROW / HOVER / CLICK_CELL
+    NAVIGATING --> SOLVING : DIGIT(n)/CLICK_WORD(n), Cursor-Buchstabe passt
+    NAVIGATING --> ARMED : DIGIT(n)/CLICK_WORD(n), passt nicht
+    ARMED --> SOLVING : CLICK_CELL (Buchstabe passt)
+    ARMED --> NAVIGATING : ARROW oder CLICK_WORD(gleiches Wort)
+    ARMED --> ARMED : DIGIT(m)/CLICK_WORD(m), m≠n
+    SOLVING --> SOLVING : ARROW/CLICK_CELL Nachbar, Buchstabe passt
+    SOLVING --> ARMED : Fehltritt (trace leer, Wort aktiv) [Web/Tablet]
+    SOLVING --> NAVIGATING : Fehltritt [Konsole] / 9. Buchstabe (nicht alle gelöst)
+    SOLVING --> WON : 9. Buchstabe, alle 8 gelöst
+    WON --> NAVIGATING : nächste Eingabe = neues Rätsel
 ```
 
-## C-Konsole (nur Tastatur)
+## 5. Pro Gerät: Subset + State-Diagramm
 
-Kein armed-Modus, kein Mouseover: Pfeiltasten navigieren, Ziffer 1–8 startet
-sofort solving am Cursor (bei passendem Anfangsbuchstaben), Fehltritt →
-navigating (Wort deaktiviert), `q` beendet.
+### 5.1 Konsole (nur Tastatur)
+
+Ereignisse: `ARROW`, `DIGIT(n)`, `QUIT`. Kein `ARMED` (laut Absprache bleibt die
+Konsole dabei: Fehltritt deaktiviert das Wort komplett).
+
+```mermaid
+stateDiagram-v2
+    [*] --> NAVIGATING
+    NAVIGATING --> NAVIGATING : ARROW
+    NAVIGATING --> SOLVING : DIGIT(n) am passenden Cursor-Buchstaben
+    SOLVING --> SOLVING : ARROW, nächster Buchstabe passt
+    SOLVING --> NAVIGATING : Fehltritt oder 9. Buchstabe (nicht alle gelöst)
+    SOLVING --> WON : alle 8 gelöst
+    WON --> NAVIGATING : nächste Taste = neues Rätsel
+```
+
+### 5.2 Web (Maus + Tastatur)
+
+Alle Ereignisse: `ARROW`, `DIGIT`, `CLICK_CELL`, `HOVER`, `CLICK_WORD`, `QUIT`.
+Vollständiges Diagramm aus Abschnitt 4.
+
+### 5.3 Tablet (Tap, ohne Tastatur)
+
+Ereignisse: `CLICK_CELL`, `CLICK_WORD`, `QUIT` (optional `ARROW` bei Swipe/externer Tastatur).
+`HOVER` entfällt. Damit `ARMED` wieder verlassen werden kann: erneutes Tippen auf
+das aktive Wort (`CLICK_WORD(n)` mit gleichem n) = Abwahl → NAVIGATING.
+
+```mermaid
+stateDiagram-v2
+    [*] --> NAVIGATING
+    NAVIGATING --> NAVIGATING : CLICK_CELL (Cursor springt)
+    NAVIGATING --> ARMED : CLICK_WORD(n)
+    ARMED --> SOLVING : CLICK_CELL am passenden Startfeld
+    ARMED --> NAVIGATING : CLICK_WORD(n) erneut (Abwahl)
+    SOLVING --> SOLVING : CLICK_CELL auf Nachbarfeld, Buchstabe passt
+    SOLVING --> ARMED : Fehltritt (trace leer, Wort aktiv)
+    SOLVING --> WON : alle 8 gelöst
+    WON --> NAVIGATING : Tippen = neues Rätsel
+```
+
+## 6. Typische Bedienfolgen pro Gerät
+
+Ablauf jeweils: neues Rätsel → navigieren → falscher Lösungsversuch → navigieren →
+korrekter Lösungsversuch → gewonnen → Folgespiel.
+
+### 6.1 Konsole
+
+1. `./wort9` startet → NAVIGATING (neues Rätsel)
+2. `ARROW` ×k → NAVIGATING (Cursor zum vermeintlichen Anfang bewegen)
+3. `DIGIT(3)` → SOLVING; `ARROW`, `ARROW` → falscher Buchstabe → NAVIGATING (Wort 3 deaktiviert)
+4. `ARROW` ×k → NAVIGATING (neu positionieren)
+5. `DIGIT(3)` → SOLVING; 8× `ARROW` entlang des richtigen Pfads → Wort 3 grün → NAVIGATING (bzw. WON wenn das letzte)
+6. WON: eine beliebige Taste → NAVIGATING (Folgespiel)
+
+### 6.2 Web (Maus)
+
+1. Seite laden → NAVIGATING (neues Rätsel)
+2. Maus über Felder bewegen (`HOVER`) → NAVIGATING; oder Klick (`CLICK_CELL`) zum Springen
+3. Klick auf Wort 3 in der Liste → ARMED (gelb); Klick auf falsches Startfeld → ARMED bleibt; Pfeiltaste → NAVIGATING (Abbruch) – oder: Klick auf richtiges Startfeld → SOLVING
+4. Falscher Klick auf Nachbarfeld → ARMED (trace leer, Wort 3 bleibt gelb)
+5. Klick auf korrektes Startfeld → SOLVING; Nachbarklicks entlang des Pfads; 9. Buchstabe → grün → NAVIGATING / WON
+6. WON: Klick/Taste → NAVIGATING (Folgespiel)
+
+### 6.3 Tablet (Tap)
+
+1. Seite öffnen → NAVIGATING (neues Rätsel)
+2. Tippen auf Felder → NAVIGATING (Cursor springt)
+3. Tippen auf Wort 3 in der Liste → ARMED (gelb)
+4. Tippen auf falsches Startfeld → ARMED bleibt; Tippen auf Wort 3 erneut → NAVIGATING (Abwahl)
+5. Tippen auf Wort 3 → ARMED; Tippen auf richtiges Startfeld → SOLVING; Tippen auf die Nachbarfelder des Pfads; Fehltritt → ARMED (Wort bleibt aktiv); 9. Buchstabe → grün → NAVIGATING / WON
+6. WON: Tippen → NAVIGATING (Folgespiel)
