@@ -1,4 +1,5 @@
-/* raetsel-wort9 web version - same rules as the C console app. */
+/* raetsel-wort9 web version - same rules as the C console app.
+   Device modes: "mouse" (Web/Maus), "keys" (Web/Tasten), "touch" (Tablet/Tap). */
 "use strict";
 
 const FREE = 1;
@@ -6,6 +7,7 @@ const NWORDS = 8;
 
 let S = null;
 let lang = "de";
+let inputMode = ("ontouchstart" in window) ? "touch" : "mouse";
 
 function upper(s) {
     return s.replace(/ß/g, "ẞ").toUpperCase();
@@ -104,34 +106,30 @@ function moveCursor(dmr, dmc) {
     tryMatchFirst();
 }
 
-function resetTrace() {
-    S.trace = [];
-}
-
 function deactivate() {
     if (S.active >= 0) S.state[S.active] = 0;
     S.active = -1;
     S.trace = [];
 }
 
-function startTrace(w) {
+function startTrace(w, autoMatch) {
     if (S.state[w] === 2) return;
-    if (S.active >= 0 && S.active !== w) S.state[S.active] = 0;
+    deactivate();
     S.active = w;
     S.state[w] = 1;
     S.trace = [];
-    tryMatchFirst();
+    if (autoMatch) tryMatchFirst();
 }
 
 function extendTrace(dmr, dmc) {
     const last = S.trace[S.trace.length - 1];
     const mr = Math.floor(last / 9) + dmr, mc = last % 9 + dmc;
-    if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9) return resetTrace();
+    if (mr < 0 || mr >= 9 || mc < 0 || mc >= 9) return deactivate();
     const cell = mr * 9 + mc;
     const g = S.blocks[blockOfMeta(last)];
     if (!gridCellsAdjacent(g, Math.floor(last / 9), last % 9, mr, mc)) return deactivate();
-    if (!gridCharMatches(g, mr, mc, S.words[S.active], S.trace.length)) return resetTrace();
-    if (inTrace(cell)) return resetTrace();
+    if (!gridCharMatches(g, mr, mc, S.words[S.active], S.trace.length)) return deactivate();
+    if (inTrace(cell)) return deactivate();
     S.trace.push(cell);
     S.cursor = cell;
     if (S.trace.length === 9) {
@@ -150,6 +148,7 @@ function isNeighborOfCursor(meta) {
 
 function clickCell(meta) {
     if (S.active >= 0) {
+        if (S.trace.length === 0 && meta === S.cursor) { tryMatchFirst(); render(); return; }
         const dmr = Math.floor(meta / 9) - Math.floor(S.cursor / 9);
         const dmc = meta % 9 - S.cursor % 9;
         if (Math.abs(dmr) + Math.abs(dmc) !== 1) return;
@@ -160,15 +159,24 @@ function clickCell(meta) {
     render();
 }
 
+function clickWord(w) {
+    if (S.active === w && S.state[w] === 1) { deactivate(); render(); return; } // toggle off
+    startTrace(w, false); // ARMED
+    render();
+}
+
 function handleKey(key) {
     const dirs = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
     if (dirs[key]) {
         const [dmr, dmc] = dirs[key];
-        if (S.active >= 0 && S.trace.length > 0) extendTrace(dmr, dmc); else moveCursor(dmr, dmc);
+        if (S.active >= 0) {
+            if (S.trace.length > 0) extendTrace(dmr, dmc);
+            else { deactivate(); render(); return; } // ARMED + Pfeiltaste -> NAVIGATING
+        } else moveCursor(dmr, dmc);
     } else if (key >= "1" && key <= "8") {
-        startTrace(Number(key) - 1);
+        startTrace(Number(key) - 1, true); // DIGIT -> direkt solving, wenn Cursor-Buchstabe passt
     } else if (key === "q" || key === "Q") {
-        newGame();
+        toggleLangChooser();
         return;
     } else {
         return;
@@ -177,6 +185,7 @@ function handleKey(key) {
 }
 
 function render() {
+    const clickable = inputMode !== "keys";
     const board = document.getElementById("board");
     board.innerHTML = "";
     for (let br = 0; br < 3; br++) {
@@ -191,6 +200,7 @@ function render() {
                     const metaCell = ((blk === FREE ? br * 3 : g.baseRow) + r) * 9 + ((blk === FREE ? bc * 3 : g.baseCol) + c);
                     cell.className = "cell" + (blk === FREE ? " freecell" : "");
                     cell.textContent = blk === FREE ? "" : gridCharAt(g, g.baseRow + r, g.baseCol + c);
+                    cell.dataset.meta = metaCell;
                     if (blk !== FREE) {
                         const slot = slotOfBlock(blk);
                         if (slot >= 0 && S.state[slot] === 2) cell.classList.add("solved");
@@ -198,7 +208,7 @@ function render() {
                         else cell.classList.add("idle");
                     }
                     if (metaCell === S.cursor) cell.classList.add("cursor");
-                    if (S.active < 0 || isNeighborOfCursor(metaCell)) {
+                    if (clickable && (S.active < 0 || isNeighborOfCursor(metaCell))) {
                         cell.classList.add("nav");
                         cell.onclick = () => clickCell(metaCell);
                     }
@@ -215,23 +225,43 @@ function render() {
         const li = document.createElement("li");
         li.textContent = (w + 1) + " " + upper(Array.from(WORDLISTS[lang][S.words[w]]).join(""));
         li.className = S.state[w] === 2 ? "solved" : S.state[w] === 1 ? "active" : "idle";
-        li.onclick = () => {
-            startTrace(w);
-            render();
-        };
+        if (clickable) li.onclick = () => clickWord(w);
         list.appendChild(li);
     }
-    document.getElementById("status").textContent = S.done ? "Alle Wörter gelöst! (q = neues Spiel)" : "Pfeiltasten: Cursor / Wort ablaufen | 1-8: Wort wählen | q: neues Spiel";
+    document.getElementById("status").textContent =
+        S.done ? "Alle Wörter gelöst! (q = Sprache/neues Spiel)"
+               : "Pfeiltasten: Cursor / Wort ablaufen | 1-8: Wort wählen | q: Sprache wählen";
+    document.getElementById("mode").textContent = "Modus: " + inputMode;
+}
+
+function toggleLangChooser() {
+    const lc = document.getElementById("langchooser");
+    lc.style.display = lc.style.display === "none" ? "block" : "none";
 }
 
 function setLang(l) {
     lang = l;
+    document.getElementById("langchooser").style.display = "none";
     newGame();
+}
+
+function setMode(m) {
+    inputMode = m;
+    render();
 }
 
 document.addEventListener("keydown", e => {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
     handleKey(e.key);
+});
+
+document.getElementById("board").addEventListener("mouseover", e => {
+    if (inputMode !== "mouse" || !e.target.dataset || S.active >= 0) return;
+    const m = Number(e.target.dataset.meta);
+    if (!isNaN(m) && m !== S.cursor) {
+        S.cursor = m;
+        render();
+    }
 });
 
 newGame();
