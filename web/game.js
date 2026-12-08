@@ -1,5 +1,6 @@
-/* raetsel-wort9 web version - same rules as the C console app.
-   Device modes: "mouse" (Web/Maus), "keys" (Web/Tasten), "touch" (Tablet/Tap). */
+/* raetsel-wort9 web version - same state machine as the C console app.
+   All input types (keys, mouse, taps) are always accepted; which of them a
+   device actually produces depends only on its input layer. */
 "use strict";
 
 const FREE = 1;
@@ -7,7 +8,6 @@ const NWORDS = 8;
 
 let S = null;
 let lang = "de";
-let inputMode = ("ontouchstart" in window) ? "touch" : "mouse";
 
 function upper(s) {
     return s.replace(/ß/g, "ẞ").toUpperCase();
@@ -185,7 +185,6 @@ function handleKey(key) {
 }
 
 function render() {
-    const clickable = inputMode !== "keys";
     const board = document.getElementById("board");
     board.innerHTML = "";
     for (let br = 0; br < 3; br++) {
@@ -208,7 +207,7 @@ function render() {
                         else cell.classList.add("idle");
                     }
                     if (metaCell === S.cursor) cell.classList.add("cursor");
-                    if (clickable && (S.active < 0 || isNeighborOfCursor(metaCell))) {
+                    if (S.active < 0 || isNeighborOfCursor(metaCell)) {
                         cell.classList.add("nav");
                         cell.onclick = () => clickCell(metaCell);
                     }
@@ -225,13 +224,12 @@ function render() {
         const li = document.createElement("li");
         li.textContent = (w + 1) + " " + upper(Array.from(WORDLISTS[lang][S.words[w]]).join(""));
         li.className = S.state[w] === 2 ? "solved" : S.state[w] === 1 ? "active" : "idle";
-        if (clickable) li.onclick = () => clickWord(w);
+        li.onclick = () => clickWord(w);
         list.appendChild(li);
     }
     document.getElementById("status").textContent =
         S.done ? "Alle Wörter gelöst! (q = Sprache/neues Spiel)"
                : "Pfeiltasten: Cursor / Wort ablaufen | 1-8: Wort wählen | q: Sprache wählen";
-    document.getElementById("mode").textContent = "Modus: " + inputMode;
 }
 
 function toggleLangChooser() {
@@ -245,18 +243,13 @@ function setLang(l) {
     newGame();
 }
 
-function setMode(m) {
-    inputMode = m;
-    render();
-}
-
 document.addEventListener("keydown", e => {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
     handleKey(e.key);
 });
 
 document.getElementById("board").addEventListener("mouseover", e => {
-    if (inputMode !== "mouse" || !e.target.dataset || S.active >= 0) return;
+    if (!e.target.dataset || S.active >= 0) return;
     const m = Number(e.target.dataset.meta);
     if (!isNaN(m) && m !== S.cursor) {
         S.cursor = m;

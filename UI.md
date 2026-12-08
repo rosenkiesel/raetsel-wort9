@@ -1,8 +1,11 @@
 # Bedienkonzept (UI-State-Machine)
 
-Konsistent für alle Oberflächen: **Konsole** (Tastatur), **Web** (Maus), **Tablet** (Tap).
-Jedes Gerät bekommt ein Subset der Ereignisse, das mächtig genug ist, um alle
-nötigen Zustände zu erreichen und ein Rätsel komplett zu spielen.
+Konsistent für alle Oberflächen: **Konsole** (Tastatur), **Web/Desktop** (Maus+Tasten),
+**Tablet** (Tap). Es gibt **eine** State-Machine – keys, mouse und taps werden immer
+alle akzeptiert. Die Geräte unterscheiden sich nur darin, welche Ereignisse ihre
+Input-Schicht tatsächlich produziert (Konsole: nur Keys; Desktop-Browser: evtl.
+nie Taps; Tablet: Taps statt Maus). Jedes Subset ist mächtig genug, um ein Rätsel
+komplett zu spielen.
 
 ## 1. Zustände
 
@@ -82,27 +85,20 @@ stateDiagram-v2
     WON --> NAVIGATING : nächste Taste = neues Rätsel
 ```
 
-### 5.2 Web (Maus) und Web (Tasten)
+### 5.2 Web/Desktop und 5.3 Tablet – gleiches Diagramm wie Abschnitt 4
 
-Zwei Modi (Umschalter „Maus“/„Tasten“, Auto-Erkennung Touch):
+Die Machine ist überall dieselbe (Abschnitt 4). Nur die produzierten Ereignisse
+unterscheiden sich:
 
-- **Web(Maus):** alle Ereignisse: `ARROW`, `DIGIT`, `CLICK_CELL`, `HOVER`, `CLICK_WORD`, `QUIT`.
-  Volles Diagramm aus Abschnitt 4.
-- **Web(Tasten):** nur `ARROW`, `DIGIT`, `QUIT` – wie Konsole, aber im Browser
-  (kein `HOVER`/`CLICK_*`, kein `ARMED`):
+- **Web/Desktop:** typischerweise `ARROW`, `DIGIT`, `CLICK_CELL`, `HOVER`, `CLICK_WORD`, `QUIT`
+  (Taps kommen evtl. nie vor – schadet nichts, die Machine nimmt sie an).
+- **Tablet:** typischerweise `CLICK_CELL` (= Tap), `CLICK_WORD`, `QUIT`, evtl. `ARROW` (Swipe).
+  `HOVER` kommt nicht vor.
 
-```mermaid
-stateDiagram-v2
-    [*] --> NAVIGATING
-    NAVIGATING --> NAVIGATING : ARROW
-    NAVIGATING --> SOLVING : DIGIT(n) am passenden Cursor-Buchstaben
-    SOLVING --> SOLVING : ARROW, nächster Buchstabe passt
-    SOLVING --> NAVIGATING : Fehltritt oder 9. Buchstabe (nicht alle gelöst)
-    SOLVING --> WON : alle 8 gelöst
-    WON --> NAVIGATING : nächste Taste = neues Rätsel
-```
+### 5.4 Konsole – Tastatur-Subset
 
-### 5.3 Tablet (Tap, ohne Tastatur)
+Nur `ARROW`, `DIGIT(n)`, `QUIT` werden produziert; kein `ARMED` praktisch erreichbar
+(DIGIT geht direkt nach SOLVING).
 
 Ereignisse: `CLICK_CELL`, `CLICK_WORD`, `QUIT` (optional `ARROW` bei Swipe/externer Tastatur).
 `HOVER` entfällt. Damit `ARMED` wieder verlassen werden kann: erneutes Tippen auf
