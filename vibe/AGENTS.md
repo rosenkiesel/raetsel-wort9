@@ -26,12 +26,15 @@ agents executing and feeding back consequences.
    from generated MWEs (minimal working examples). An agent may create tests
    if that helps it, but this is entirely optional — the only goal is that the
    developer can experience the consequences and impacts of their requirements.
-2. **Architecture.** Once the requirements are stable enough, the work moves to
+2. **UI sketch.** Between requirements and architecture, the UI is sketched
+   (mockups, state diagrams, interaction flows — e.g. `UI.md`), so the
+   interaction model is pinned down before the architecture is discussed.
+3. **Architecture.** Once the requirements are stable enough, the work moves to
    architecture discussion and documentation. Again and again, agents re-trace
    the implementation to make its consequences visible (interface complexity,
    code size, memory consumption, latency, ...). Tests are optional here too,
    as in phase 1.
-3. **Interfaces.** Once the architecture is mature enough, the interfaces are
+4. **Interfaces.** Once the architecture is mature enough, the interfaces are
    defined. Step by step, individual interfaces come under human control, i.e.
    the agents' design freedom in the implementation is iteratively restricted.
 
