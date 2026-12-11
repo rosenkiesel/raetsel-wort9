@@ -17,7 +17,25 @@ Draft for discussion. Applies to all work in this repository.
   (`vibe-session-<name>-<date>`) are rebased onto the updated `vibe-<name>`,
   again in dialog between `<name>` and their agents, not by others.
 
-## 2. Language of artifacts
+## 2. Driving directions (development phases)
+
+Development proceeds in three phases; each phase is driven by the human, with
+agents executing and feeding back consequences.
+
+1. **Requirements.** Requirements are developed together with direct feedback
+   from generated MWEs (minimal working examples). An agent may create tests
+   if that helps it, but this is entirely optional — the only goal is that the
+   developer can experience the consequences and impacts of their requirements.
+2. **Architecture.** Once the requirements are stable enough, the work moves to
+   architecture discussion and documentation. Again and again, agents re-trace
+   the implementation to make its consequences visible (interface complexity,
+   code size, memory consumption, latency, ...). Tests are optional here too,
+   as in phase 1.
+3. **Interfaces.** Once the architecture is mature enough, the interfaces are
+   defined. Step by step, individual interfaces come under human control, i.e.
+   the agents' design freedom in the implementation is iteratively restricted.
+
+## 3. Language of artifacts
 
 - All repository artifacts are in **English**, regardless of the language used
   in the conversation between user and developer: code, comments, docs, commit
@@ -25,14 +43,14 @@ Draft for discussion. Applies to all work in this repository.
 - The chat with the user may be in the user's language (e.g. German), but anything
   that lands in the repo is English.
 
-## 3. Markdown rendering
+## 4. Markdown rendering
 
 - Markdown files are rendered to HTML locally via the Makefile
   (e.g. `make docs`), so they can be previewed in a browser.
 - The generated HTML files are build output: they are listed in `.gitignore`
   and are **not** committed. Only the `.md` sources are versioned.
 
-## 4. Numbered tables and diagrams
+## 5. Numbered tables and diagrams
 
 - Tables and diagrams carry a number and caption (e.g. "Table 1", "Figure 2")
   so they can be referenced unambiguously from the text
