@@ -10,6 +10,12 @@ Draft for discussion. Applies to all work in this repository.
 - Delivery is via push of the task branch plus a pull request into `main`
   (draft PRs are fine while iterating).
 - Never force-push shared branches; never delete a branch that backs an open PR.
+- **Rebasing when `main` evolves:** each `vibe-<name>` branch is rebased onto the
+  new `main`. This is driven by `<name>` together with their agents — it is not
+  done by anyone else.
+- **Rebasing when `vibe-<name>` evolves:** the running session branches
+  (`vibe-session-<name>-<date>`) are rebased onto the updated `vibe-<name>`,
+  again in dialog between `<name>` and their agents, not by others.
 
 ## 2. Language of artifacts
 
